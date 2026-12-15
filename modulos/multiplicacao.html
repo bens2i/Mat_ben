@@ -4,23 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Retângulo de Multiplicação — Laboratório Visual de Matemática</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230891B2'/%3E%3Crect x='5' y='6' width='12' height='20' rx='2' fill='%23fff'/%3E%3Crect x='19' y='6' width='8' height='20' rx='2' fill='%23FDE68A'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E7490'/%3E%3Crect x='5' y='6' width='12' height='20' rx='2' fill='%23fff'/%3E%3Crect x='19' y='6' width='8' height='20' rx='2' fill='%23FDE68A'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../css/style.css">
   <style>
     /* Estilos específicos do Módulo 2: Retângulo de Multiplicação */
-    .module-topbar-left .btn {
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .mult-readout {
-      margin-bottom: var(--space-4);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
     .mult-eq-main {
       font-size: 1.55rem;
       line-height: 1.25;
@@ -42,11 +29,11 @@
     }
 
     .eq-part-a {
-      color: var(--color-teal);
+      color: var(--color-teal-text);
     }
 
     .eq-part-b {
-      color: var(--color-amber);
+      color: var(--color-amber-text);
     }
 
     .mult-layout {
@@ -285,13 +272,13 @@
 
     .split-chip.is-a {
       background: var(--color-teal-soft);
-      color: var(--color-teal);
+      color: var(--color-teal-text);
       border: 1px solid var(--color-teal-border);
     }
 
     .split-chip.is-b {
       background: var(--color-amber-soft);
-      color: var(--color-amber);
+      color: var(--color-amber-text);
       border: 1px solid var(--color-amber-border);
     }
 
@@ -309,7 +296,7 @@
     <div id="challenge-container"></div>
 
     <!-- Legenda dinâmica em tempo real -->
-    <section class="math-readout mult-readout" aria-live="polite" aria-label="Equação da multiplicação">
+    <section class="math-readout module-readout-stack" aria-live="polite" aria-label="Equação da multiplicação">
       <div id="mult-eq-main" class="mult-eq-main">4 × 5 = 20</div>
       <div id="mult-eq-sub" class="mult-eq-sub">4 linhas com 5 quadradinhos em cada linha</div>
     </section>
@@ -322,17 +309,21 @@
           <div id="axis-left" class="axis-left" aria-hidden="true"></div>
 
           <div id="mult-grid-wrap" class="mult-grid-wrap">
-            <div id="mult-grid" class="mult-grid" role="application" aria-label="Grade de 10 por 10 quadradinhos"></div>
+            <div id="mult-grid" class="mult-grid" role="img" aria-label="Grade de 4 linhas por 5 colunas, área 20"></div>
             <button
               id="resize-handle"
               type="button"
               class="resize-handle"
               aria-label="Arraste este canto para mudar o tamanho do retângulo"
               title="Arraste para redimensionar"
-            >↘</button>
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 7l10 10M17 9v8H9"/>
+              </svg>
+            </button>
           </div>
         </div>
-        <p class="stage-tip">Toque em qualquer quadradinho ou arraste o botão azul ↘ para ajustar o retângulo.</p>
+        <p class="stage-tip">Toque em qualquer quadradinho ou arraste a alça azul para ajustar o retângulo.</p>
       </section>
 
       <!-- Controles de Linhas, Colunas e Cortar Retângulo -->
@@ -364,10 +355,21 @@
         <div class="split-box">
           <div class="split-toggle-row">
             <button id="btn-toggle-split" type="button" class="btn btn-primary" aria-pressed="false">
-              ✂ Cortar Retângulo
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="3" x2="12" y2="21"/>
+                <rect x="4" y="6" width="5" height="12" rx="1"/>
+                <rect x="15" y="6" width="5" height="12" rx="1"/>
+              </svg>
+              <span id="split-btn-label">Cortar Retângulo</span>
             </button>
             <button id="btn-swap-dims" type="button" class="btn btn-secondary">
-              ↻ Girar
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+              <span>Girar</span>
             </button>
           </div>
 

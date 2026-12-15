@@ -144,26 +144,29 @@
 
   function moveBy(delta) {
     const proposed = state.currentFloor + delta;
+    let emittedInfo = false;
     if (proposed > MAX_FLOOR) {
       state.currentFloor = MAX_FLOOR;
       challengeCtrl.showInfo('O elevador chegou no último andar (+10).');
+      emittedInfo = true;
     } else if (proposed < MIN_FLOOR) {
       state.currentFloor = MIN_FLOOR;
       challengeCtrl.showInfo('O elevador chegou no último subsolo (−10).');
+      emittedInfo = true;
     } else {
       state.currentFloor = proposed;
     }
     render();
-    evaluateChallenge();
+    evaluateChallenge(emittedInfo);
   }
 
-  function evaluateChallenge() {
+  function evaluateChallenge(preserveInfo) {
     const ch = state.activeChallenge;
     if (!ch) return;
 
     if (state.currentFloor === ch.targetFloor) {
       challengeCtrl.markCurrentCompleted(ch.successMessage);
-    } else {
+    } else if (!preserveInfo) {
       challengeCtrl.showHint(ch.hint(state));
     }
   }
@@ -246,11 +249,28 @@
     }
 
     elevatorCar.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
       dragging = true;
       pointerId = e.pointerId;
       try {
         elevatorCar.setPointerCapture(e.pointerId);
       } catch (_) {}
+    });
+
+    elevatorCar.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        moveBy(1);
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        moveBy(-1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        moveToFloor(MAX_FLOOR);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        moveToFloor(MIN_FLOOR);
+      }
     });
 
     elevatorCar.addEventListener('pointermove', (e) => {
@@ -312,7 +332,7 @@
       state.startFloor = 0;
       state.currentFloor = 0;
     }
-    challengeCtrl.clearFeedback();
+    challengeCtrl.clearFeedback(true);
     render();
   });
 

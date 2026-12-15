@@ -4,23 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Balança de Equações — Laboratório Visual de Matemática</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23059669'/%3E%3Cline x1='16' y1='7' x2='16' y2='25' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='7' y1='11' x2='25' y2='11' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='11' y1='25' x2='21' y2='25' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23047857'/%3E%3Cline x1='16' y1='7' x2='16' y2='25' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='7' y1='11' x2='25' y2='11' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='11' y1='25' x2='21' y2='25' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../css/style.css">
   <style>
     /* Estilos específicos do Módulo 5: Balança de Equações */
-    .module-topbar-left .btn {
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .bal-readout {
-      margin-bottom: var(--space-4);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
     .bal-eq-main {
       font-size: 1.65rem;
       line-height: 1.25;
@@ -43,18 +30,18 @@
       font-size: 0.9rem;
       font-weight: 700;
       background: var(--color-amber-soft);
-      color: #92400E;
+      color: var(--color-amber-text);
       border: 1px solid var(--color-amber-border);
     }
 
     .bal-status-pill.is-balanced {
       background: var(--color-green-soft);
-      color: #065F46;
+      color: var(--color-green-text);
       border-color: var(--color-green-border);
     }
 
-    .eq-x { color: var(--color-purple); }
-    .eq-one { color: var(--color-green); }
+    .eq-x { color: var(--color-purple-text); }
+    .eq-one { color: var(--color-green-text); }
 
     /* Palco da balança com física visual de inclinação */
     .scale-stage {
@@ -305,7 +292,7 @@
     <div id="challenge-container"></div>
 
     <!-- Legenda dinâmica da equação -->
-    <section class="math-readout bal-readout" aria-live="polite" aria-label="Equação atual da balança">
+    <section class="math-readout module-readout-stack" aria-live="polite" aria-label="Equação atual da balança">
       <div id="bal-eq-main" class="bal-eq-main">x + 2 = 5</div>
       <div id="bal-status-pill" class="bal-status-pill is-balanced">Balança equilibrada!</div>
     </section>
@@ -365,12 +352,14 @@
             <button id="btn-left-add-1" type="button" class="btn btn-secondary">+ 1 (Esq)</button>
             <button id="btn-left-sub-1" type="button" class="btn btn-ghost">− 1 (Esq)</button>
             <button id="btn-left-add-x" type="button" class="btn btn-secondary">+ x (Esq)</button>
+            <button id="btn-left-sub-x" type="button" class="btn btn-ghost">− x (Esq)</button>
           </div>
           <div class="free-pan-col">
             <h3>Prato Direito</h3>
             <button id="btn-right-add-1" type="button" class="btn btn-secondary">+ 1 (Dir)</button>
             <button id="btn-right-sub-1" type="button" class="btn btn-ghost">− 1 (Dir)</button>
             <button id="btn-right-add-x" type="button" class="btn btn-secondary">+ x (Dir)</button>
+            <button id="btn-right-sub-x" type="button" class="btn btn-ghost">− x (Dir)</button>
           </div>
         </div>
       </div>

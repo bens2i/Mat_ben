@@ -136,6 +136,7 @@
     if (state.tens >= MAX_TENS_UNGROUPED) return;
     state.tens += 1;
     state.lastAnimated = 'tens';
+    let emittedInfo = false;
 
     if (!state.allowUngroupedTens && state.tens >= 10) {
       if (state.hundreds < MAX_HUNDREDS) {
@@ -143,10 +144,11 @@
         state.hundreds += 1;
         state.lastAnimated = 'hundreds';
         challengeCtrl.showInfo('10 barras (10) se fundiram em 1 placa (100)!');
+        emittedInfo = true;
       }
     }
     render();
-    evaluateChallenge();
+    evaluateChallenge(emittedInfo);
   }
 
   function removeTen() {
@@ -161,12 +163,14 @@
     if (state.units >= MAX_UNITS_UNGROUPED) return;
     state.units += 1;
     state.lastAnimated = 'units';
+    let emittedInfo = false;
 
-    if (!state.allowUngroupedUnits && state.units >= 10) {
+    if (!state.allowUngroupedUnits && state.units >= 10 && state.tens < MAX_TENS_UNGROUPED) {
       state.units -= 10;
       state.tens += 1;
       state.lastAnimated = 'tens';
       challengeCtrl.showInfo('10 cubinhos (1) se juntaram e viraram 1 barra (10)!');
+      emittedInfo = true;
 
       if (!state.allowUngroupedTens && state.tens >= 10 && state.hundreds < MAX_HUNDREDS) {
         state.tens -= 10;
@@ -176,7 +180,7 @@
       }
     }
     render();
-    evaluateChallenge();
+    evaluateChallenge(emittedInfo);
   }
 
   function removeUnit() {
@@ -205,7 +209,7 @@
     state.lastAnimated = 'tens';
     challengeCtrl.showInfo('1 placa (100) foi desagrupada em 10 barras (10).');
     render();
-    evaluateChallenge();
+    evaluateChallenge(true);
   }
 
   function ungroupTenToUnits() {
@@ -221,18 +225,18 @@
     state.lastAnimated = 'units';
     challengeCtrl.showInfo('1 barra (10) foi desagrupada em 10 cubinhos (1).');
     render();
-    evaluateChallenge();
+    evaluateChallenge(true);
   }
 
   function groupUnitsToTen() {
-    if (state.units < 10) return;
+    if (state.units < 10 || state.tens >= MAX_TENS_UNGROUPED) return;
     state.units -= 10;
     state.tens += 1;
     if (state.units < 10) state.allowUngroupedUnits = false;
     state.lastAnimated = 'tens';
     challengeCtrl.showInfo('10 cubinhos (1) fundidos em 1 barra (10)!');
     render();
-    evaluateChallenge();
+    evaluateChallenge(true);
   }
 
   function groupTensToHundred() {
@@ -243,18 +247,28 @@
     state.lastAnimated = 'hundreds';
     challengeCtrl.showInfo('10 barras (10) fundidas em 1 placa (100)!');
     render();
-    evaluateChallenge();
+    evaluateChallenge(true);
   }
 
-  function evaluateChallenge() {
+  function evaluateChallenge(preserveInfo) {
     const ch = state.activeChallenge;
     if (!ch) return;
 
     const total = getTotalValue();
+    const ungroupOk = !ch.requireUngroup || state.didUngroupInChallenge;
+
     if (total === ch.target && (!ch.requireExactCanonical || isCanonical())) {
-      challengeCtrl.markCurrentCompleted(ch.successMessage);
+      if (ungroupOk) {
+        challengeCtrl.markCurrentCompleted(ch.successMessage);
+        return;
+      }
+      if (!preserveInfo) {
+        challengeCtrl.showHint('Você chegou em 17! Para praticar o empréstimo, clique em "Reiniciar mesa" e desagrupe 1 barra (10) em 10 cubinhos.');
+      }
       return;
     }
+
+    if (preserveInfo) return;
 
     if (total === ch.target && !isCanonical()) {
       challengeCtrl.showHint('O valor já está certo! Agora clique em "Juntar 10" para organizar as casas decimais.');
@@ -263,7 +277,7 @@
 
     const diff = ch.target - total;
     if (ch.modeType === 'sub' && state.units < 5 && total > ch.target && !state.didUngroupInChallenge) {
-      challengeCtrl.showHint('Você precisa tirar 5 cubinhos, mas só tem 2. Toque ou arraste 1 barra (10) para os cubinhos!');
+      challengeCtrl.showHint(`Você precisa tirar 5 cubinhos, mas tem apenas ${state.units}. Toque ou arraste 1 barra (10) para os cubinhos!`);
     } else if (diff > 0) {
       challengeCtrl.showHint(`Você está em ${total}. Falta adicionar ${diff} para chegar em ${ch.target}.`);
     } else if (diff < 0) {
@@ -343,6 +357,12 @@
     });
 
     el.addEventListener('pointercancel', cleanup);
+
+    el.addEventListener('click', (e) => {
+      if (e.detail === 0) {
+        config.onActivate();
+      }
+    });
   }
 
   function render() {
@@ -376,11 +396,11 @@
     btnAdd10.disabled = state.tens >= MAX_TENS_UNGROUPED;
     btnRem10.disabled = state.tens <= 0;
     btnUngroup10.disabled = state.tens <= 0;
-    btnGroup10.hidden = state.tens < 10;
+    btnGroup10.hidden = state.tens < 10 || state.hundreds >= MAX_HUNDREDS;
 
     btnAdd1.disabled = state.units >= MAX_UNITS_UNGROUPED;
     btnRem1.disabled = state.units <= 0;
-    btnGroup1.hidden = state.units < 10;
+    btnGroup1.hidden = state.units < 10 || state.tens >= MAX_TENS_UNGROUPED;
 
     // Renderizar Placas (100)
     trayHundreds.innerHTML = '';
@@ -436,16 +456,19 @@
       trayUnits.appendChild(window.MathLabUI.createElement('p', 'b10-empty', 'Nenhum cubinho'));
     } else {
       for (let i = 0; i < state.units; i++) {
-        const cube = document.createElement('button');
-        cube.type = 'button';
-        cube.className = 'b10-piece piece-unit';
+        const wrap = document.createElement('button');
+        wrap.type = 'button';
+        wrap.className = 'b10-piece piece-unit-wrap';
+        wrap.title = 'Clique para remover 1 cubinho';
+        wrap.setAttribute('aria-label', 'Cubinho de 1. Clique para remover.');
+        const cube = document.createElement('span');
+        cube.className = 'piece-unit';
         if (state.lastAnimated === 'units' && i === state.units - 1) {
           cube.classList.add('is-pop');
         }
-        cube.title = 'Clique para remover 1 cubinho';
-        cube.setAttribute('aria-label', 'Cubinho de 1. Clique para remover.');
-        cube.addEventListener('click', removeUnit);
-        trayUnits.appendChild(cube);
+        wrap.appendChild(cube);
+        wrap.addEventListener('click', removeUnit);
+        trayUnits.appendChild(wrap);
       }
     }
 
@@ -494,11 +517,10 @@
     if (state.activeChallenge) {
       const { hundreds, tens, units } = state.activeChallenge.initial;
       setBoardState(hundreds, tens, units);
-      challengeCtrl.clearFeedback();
     } else {
       setBoardState(0, 0, 0);
-      challengeCtrl.clearFeedback();
     }
+    challengeCtrl.clearFeedback(true);
   });
 
   render();

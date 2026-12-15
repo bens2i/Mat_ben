@@ -8,19 +8,6 @@
   <link rel="stylesheet" href="../css/style.css">
   <style>
     /* Estilos específicos do Módulo 4: Elevador de Subsolo */
-    .module-topbar-left .btn {
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .neg-readout {
-      margin-bottom: var(--space-4);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
     .neg-eq-main {
       font-size: 1.65rem;
       line-height: 1.25;
@@ -40,9 +27,9 @@
       color: var(--text-secondary);
     }
 
-    .val-pos { color: var(--color-blue); }
-    .val-zero { color: var(--color-green); }
-    .val-neg { color: var(--color-rose); }
+    .val-pos { color: var(--color-blue-text); }
+    .val-zero { color: var(--color-green-text); }
+    .val-neg { color: var(--color-rose-text); }
 
     .neg-layout {
       display: grid;
@@ -83,9 +70,9 @@
       border-radius: var(--radius-pill);
     }
 
-    .legend-pill.is-above { background: var(--color-blue-soft); color: var(--color-blue); }
-    .legend-pill.is-ground { background: var(--color-green-soft); color: var(--color-green); }
-    .legend-pill.is-below { background: var(--color-amber-soft); color: var(--color-amber); }
+    .legend-pill.is-above { background: var(--color-blue-soft); color: var(--color-blue-text); }
+    .legend-pill.is-ground { background: var(--color-green-soft); color: var(--color-green-text); }
+    .legend-pill.is-below { background: var(--color-amber-soft); color: var(--color-amber-text); }
 
     .building-shaft-wrap {
       position: relative;
@@ -203,7 +190,7 @@
       z-index: 4;
     }
 
-    /* Cabine do elevador */
+    /* Cabine do elevador com área de toque expandida >= 44px */
     .elevator-car {
       position: absolute;
       left: 44px;
@@ -226,6 +213,15 @@
       z-index: 6;
       cursor: ns-resize;
       touch-action: none;
+    }
+
+    .elevator-car::after {
+      content: '';
+      position: absolute;
+      left: -4px;
+      right: -4px;
+      top: -10px;
+      bottom: -10px;
     }
 
     .elevator-car-badge {
@@ -268,10 +264,15 @@
 
     .display-floor {
       font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
       font-size: 2.3rem;
       font-weight: 800;
       line-height: 1.1;
     }
+
+    .display-floor.val-pos { color: #60A5FA; }
+    .display-floor.val-zero { color: #34D399; }
+    .display-floor.val-neg { color: #FB7185; }
 
     .display-zone {
       font-size: 0.88rem;
@@ -345,7 +346,7 @@
     <div id="challenge-container"></div>
 
     <!-- Legenda dinâmica da operação com inteiros -->
-    <section class="math-readout neg-readout" aria-live="polite" aria-label="Expressão matemática do elevador">
+    <section class="math-readout module-readout-stack" aria-live="polite" aria-label="Expressão matemática do elevador">
       <div id="neg-eq-main" class="neg-eq-main">0</div>
       <div id="neg-eq-sub" class="neg-eq-sub">Elevador parado no Térreo (0)</div>
     </section>
@@ -364,7 +365,7 @@
           <div id="elevator-shaft" class="elevator-shaft">
             <div id="elevator-trail" class="elevator-trail" hidden></div>
             <div id="start-pin" class="start-pin" title="Andar de partida"></div>
-            <div id="elevator-car" class="elevator-car" role="slider" aria-label="Cabine do elevador" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="0">
+            <div id="elevator-car" class="elevator-car" tabindex="0" role="slider" aria-label="Cabine do elevador (use setas para subir ou descer)" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="0">
               <span id="car-floor-label">0</span>
               <span class="elevator-car-badge">ELEVADOR</span>
             </div>

@@ -18,22 +18,33 @@
   }
 
   function sanitizeModuleEntry(entry) {
-    if (!entry || typeof entry !== 'object') {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
       return null;
     }
-    const total = Number.isInteger(entry.total) && entry.total > 0 ? entry.total : DEFAULT_TOTAL;
     if (!Array.isArray(entry.completedChallenges)) {
       return null;
     }
+
     const validSet = new Set();
+    let hadInvalidItem = entry.total !== DEFAULT_TOTAL;
+
     for (const item of entry.completedChallenges) {
-      if (Number.isInteger(item) && item >= 1 && item <= total) {
+      if (Number.isInteger(item) && item >= 1 && item <= DEFAULT_TOTAL) {
+        if (validSet.has(item)) {
+          hadInvalidItem = true;
+        }
         validSet.add(item);
+      } else {
+        hadInvalidItem = true;
       }
     }
+
     return {
-      completedChallenges: Array.from(validSet).sort((a, b) => a - b),
-      total: DEFAULT_TOTAL
+      clean: {
+        completedChallenges: Array.from(validSet).sort((a, b) => a - b),
+        total: DEFAULT_TOTAL
+      },
+      hadInvalidItem
     };
   }
 
@@ -73,9 +84,10 @@
       let hadInvalidField = false;
 
       for (const id of MODULE_IDS) {
-        const clean = sanitizeModuleEntry(parsed[id]);
-        if (clean) {
-          normalized[id] = clean;
+        const result = sanitizeModuleEntry(parsed[id]);
+        if (result) {
+          normalized[id] = result.clean;
+          if (result.hadInvalidItem) hadInvalidField = true;
         } else {
           normalized[id] = { completedChallenges: [], total: DEFAULT_TOTAL };
           hadInvalidField = true;
@@ -83,7 +95,7 @@
       }
 
       if (hadInvalidField) {
-        console.warn('[MathLabStorage] Dados parciais ou inválidos encontrados em mathlab_progress_v1. Restaurando campos padrão.');
+        console.warn('[MathLabStorage] Dados parciais ou inválidos encontrados em mathlab_progress_v1. Restaurando schema padrão.');
         safeWrite(normalized);
       }
 
@@ -99,9 +111,9 @@
     const normalized = getDefaultProgress();
     if (progress && typeof progress === 'object') {
       for (const id of MODULE_IDS) {
-        const clean = sanitizeModuleEntry(progress[id]);
-        if (clean) {
-          normalized[id] = clean;
+        const result = sanitizeModuleEntry(progress[id]);
+        if (result) {
+          normalized[id] = result.clean;
         }
       }
     }
@@ -136,8 +148,8 @@
     return progress[moduleId].completedChallenges.includes(Number(challengeNumber));
   }
 
-  function getModuleStats(moduleId) {
-    const progress = loadProgress();
+  function getModuleStats(moduleId, cachedProgress) {
+    const progress = cachedProgress || loadProgress();
     const entry = progress[moduleId] || { completedChallenges: [], total: DEFAULT_TOTAL };
     const completed = entry.completedChallenges.length;
     const total = entry.total || DEFAULT_TOTAL;
@@ -150,8 +162,8 @@
     };
   }
 
-  function getOverallStats() {
-    const progress = loadProgress();
+  function getOverallStats(cachedProgress) {
+    const progress = cachedProgress || loadProgress();
     let completed = 0;
     let total = 0;
 

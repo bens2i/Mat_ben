@@ -65,9 +65,11 @@
   const btnLeftAdd1 = document.getElementById('btn-left-add-1');
   const btnLeftSub1 = document.getElementById('btn-left-sub-1');
   const btnLeftAddX = document.getElementById('btn-left-add-x');
+  const btnLeftSubX = document.getElementById('btn-left-sub-x');
   const btnRightAdd1 = document.getElementById('btn-right-add-1');
   const btnRightSub1 = document.getElementById('btn-right-sub-1');
   const btnRightAddX = document.getElementById('btn-right-add-x');
+  const btnRightSubX = document.getElementById('btn-right-sub-x');
 
   let headerApi = null;
   let challengeCtrl = null;
@@ -107,8 +109,6 @@
   }
 
   function canDivideBothBy(divisor) {
-    const hasX = state.leftX > 0 || state.rightX > 0;
-    if (!hasX) return false;
     return (
       state.leftX % divisor === 0 &&
       state.leftOnes % divisor === 0 &&
@@ -210,9 +210,11 @@
       btnLeftAdd1.disabled = state.leftOnes >= MAX_ONES_PER_PAN;
       btnLeftSub1.disabled = state.leftOnes <= 0;
       btnLeftAddX.disabled = state.leftX >= MAX_X_PER_PAN;
+      btnLeftSubX.disabled = state.leftX <= 0;
       btnRightAdd1.disabled = state.rightOnes >= MAX_ONES_PER_PAN;
       btnRightSub1.disabled = state.rightOnes <= 0;
       btnRightAddX.disabled = state.rightX >= MAX_X_PER_PAN;
+      btnRightSubX.disabled = state.rightX <= 0;
     }
   }
 
@@ -276,6 +278,9 @@
   btnLeftAddX.addEventListener('click', () => {
     if (state.leftX < MAX_X_PER_PAN) { state.leftX += 1; render(); }
   });
+  btnLeftSubX.addEventListener('click', () => {
+    if (state.leftX > 0) { state.leftX -= 1; render(); }
+  });
   btnRightAdd1.addEventListener('click', () => {
     if (state.rightOnes < MAX_ONES_PER_PAN) { state.rightOnes += 1; render(); }
   });
@@ -285,6 +290,9 @@
   btnRightAddX.addEventListener('click', () => {
     if (state.rightX < MAX_X_PER_PAN) { state.rightX += 1; render(); }
   });
+  btnRightSubX.addEventListener('click', () => {
+    if (state.rightX > 0) { state.rightX -= 1; render(); }
+  });
 
   btnResetScale.addEventListener('click', () => {
     if (state.activeChallenge) {
@@ -292,7 +300,7 @@
     } else {
       applyState({ hiddenX: 3, leftX: 1, leftOnes: 2, rightX: 0, rightOnes: 5 });
     }
-    challengeCtrl.clearFeedback();
+    challengeCtrl.clearFeedback(true);
   });
 
   // Inicialização

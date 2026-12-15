@@ -5,6 +5,8 @@
 (function (global) {
   'use strict';
 
+  let activeModalCleanup = null;
+
   function createElement(tag, className, textContent) {
     const el = document.createElement(tag);
     if (className) el.className = className;
@@ -14,8 +16,28 @@
     return el;
   }
 
+  function createArrowLeftIcon() {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('width', '18');
+    svg.setAttribute('height', '18');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2.4');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('d', 'M19 12H5M12 19l-7-7 7-7');
+    svg.appendChild(path);
+    return svg;
+  }
+
   /**
    * Modal interno de confirmação (substitui confirm() nativo)
+   * Com cleanup de listeners, focus trap e restauração de foco.
    */
   function showConfirmModal(options) {
     const {
@@ -28,8 +50,11 @@
       onCancel = null
     } = options || {};
 
-    const existing = document.getElementById('mathlab-modal-backdrop');
-    if (existing) existing.remove();
+    if (typeof activeModalCleanup === 'function') {
+      activeModalCleanup(false);
+    }
+
+    const previousFocus = document.activeElement;
 
     const backdrop = createElement('div', 'modal-backdrop');
     backdrop.id = 'mathlab-modal-backdrop';
@@ -50,31 +75,52 @@
     const confirmBtn = createElement('button', `btn ${confirmClass}`, confirmLabel);
     confirmBtn.type = 'button';
 
-    function closeModal() {
+    const focusables = [cancelBtn, confirmBtn];
+
+    function closeModal(restoreFocus) {
       document.removeEventListener('keydown', onKeyDown);
       backdrop.remove();
+      activeModalCleanup = null;
+      if (restoreFocus && previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus();
+      }
     }
 
     function onKeyDown(e) {
       if (e.key === 'Escape') {
-        closeModal();
+        e.preventDefault();
+        closeModal(true);
         if (typeof onCancel === 'function') onCancel();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     }
 
+    activeModalCleanup = closeModal;
+
     cancelBtn.addEventListener('click', () => {
-      closeModal();
+      closeModal(true);
       if (typeof onCancel === 'function') onCancel();
     });
 
     confirmBtn.addEventListener('click', () => {
-      closeModal();
+      closeModal(true);
       if (typeof onConfirm === 'function') onConfirm();
     });
 
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) {
-        closeModal();
+        closeModal(true);
         if (typeof onCancel === 'function') onCancel();
       }
     });
@@ -96,6 +142,9 @@
   function setFeedback(bannerEl, options) {
     if (!bannerEl) return;
 
+    bannerEl.setAttribute('role', 'status');
+    bannerEl.setAttribute('aria-live', 'polite');
+
     if (!options || !options.message) {
       bannerEl.hidden = true;
       bannerEl.innerHTML = '';
@@ -105,7 +154,6 @@
 
     const { type = 'info', message, actionLabel, onAction } = options;
     bannerEl.className = `feedback-banner is-${type}`;
-    bannerEl.setAttribute('role', type === 'success' ? 'status' : 'polite');
     bannerEl.hidden = false;
     bannerEl.innerHTML = '';
 
@@ -131,9 +179,10 @@
     const bar = createElement('header', 'module-topbar');
 
     const left = createElement('div', 'module-topbar-left');
-    const backLink = createElement('a', 'btn btn-secondary', '← Trilhas');
+    const backLink = createElement('a', 'btn btn-secondary');
     backLink.href = '../index.html';
     backLink.setAttribute('aria-label', 'Voltar para o mapa de trilhas');
+    backLink.append(createArrowLeftIcon(), createElement('span', '', 'Trilhas'));
 
     const titleWrap = createElement('div');
     const h1 = createElement('h1', 'module-topbar-title', title);
@@ -189,6 +238,8 @@
     promptRow.appendChild(instructionEl);
 
     const feedbackEl = createElement('div', 'feedback-banner');
+    feedbackEl.setAttribute('role', 'status');
+    feedbackEl.setAttribute('aria-live', 'polite');
     feedbackEl.hidden = true;
 
     wrapper.append(tabsRow, promptRow, feedbackEl);
@@ -255,8 +306,12 @@
       setFeedback(feedbackEl, { type: 'info', message });
     }
 
-    function clearFeedback() {
-      if (completedInSession) return;
+    function clearFeedback(force) {
+      if (force) {
+        completedInSession = false;
+      } else if (completedInSession) {
+        return;
+      }
       setFeedback(feedbackEl, null);
     }
 

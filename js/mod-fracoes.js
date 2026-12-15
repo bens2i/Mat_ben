@@ -12,11 +12,11 @@
 
   const COLORS = {
     2: '#2563EB',
-    3: '#0891B2',
-    4: '#059669',
+    3: '#0E7490',
+    4: '#047857',
     6: '#7C3AED',
-    8: '#D97706',
-    10: '#DB2777',
+    8: '#B45309',
+    10: '#BE185D',
     12: '#4F46E5'
   };
 
@@ -217,16 +217,16 @@
     pieces.splice(idx, 1, doubled, doubled);
     challengeCtrl.showInfo(`1/${doubled / 2} foi subdividida em 1/${doubled} + 1/${doubled}!`);
     render();
-    evaluateChallenge();
+    evaluateChallenge(true);
   }
 
-  function evaluateChallenge() {
+  function evaluateChallenge(preserveInfo) {
     const ch = state.activeChallenge;
     if (!ch) return;
 
     if (ch.check(state)) {
       challengeCtrl.markCurrentCompleted(ch.successMessage);
-    } else {
+    } else if (!preserveInfo) {
       challengeCtrl.showHint(ch.hint(state));
     }
   }
@@ -268,6 +268,10 @@
       }
       railEl.appendChild(btn);
     });
+
+    if (sumFloat > 1 + EPS) {
+      railEl.scrollLeft = railEl.scrollWidth;
+    }
   }
 
   function render() {
@@ -365,7 +369,7 @@
         if (!moved && Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
           moved = true;
           ghost = document.createElement('div');
-          ghost.className = 'drag-ghost';
+          ghost.className = 'drag-ghost is-frac';
           ghost.style.backgroundColor = COLORS[denom];
           ghost.textContent = `1/${denom}`;
           document.body.appendChild(ghost);

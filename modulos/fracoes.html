@@ -8,19 +8,6 @@
   <link rel="stylesheet" href="../css/style.css">
   <style>
     /* Estilos específicos do Módulo 3: Barras de Frações */
-    .module-topbar-left .btn {
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .frac-readout {
-      margin-bottom: var(--space-4);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
     .frac-eq-main {
       font-size: 1.35rem;
       line-height: 1.3;
@@ -49,7 +36,7 @@
 
     .frac-eq-badge.is-equal {
       background: var(--color-green-soft);
-      color: var(--color-green);
+      color: var(--color-green-text);
       border: 1px solid var(--color-green-border);
     }
 
@@ -101,7 +88,11 @@
     .rail-select-btn.is-active {
       border-color: var(--color-purple);
       background: var(--color-purple-soft);
-      color: var(--color-purple);
+      color: var(--color-purple-text);
+    }
+
+    .rail-ref-title {
+      font-size: 0.92rem;
     }
 
     .rail-sum {
@@ -139,7 +130,7 @@
       position: relative;
     }
 
-    /* Trilho magnético */
+    /* Trilho magnético (rolável quando ultrapassa 1 inteiro para manter peças clicáveis) */
     .fraction-rail {
       position: relative;
       width: 100%;
@@ -149,8 +140,10 @@
       border: 2px dashed var(--border-strong);
       display: flex;
       align-items: stretch;
-      overflow: hidden;
-      touch-action: none;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
       user-select: none;
       transition: border-color var(--transition-fast), background-color var(--transition-fast);
     }
@@ -168,6 +161,7 @@
 
     .fraction-rail.is-overflow {
       border-color: var(--color-amber);
+      box-shadow: inset -4px 0 0 var(--color-amber);
     }
 
     .rail-placeholder {
@@ -262,12 +256,7 @@
       color: var(--text-secondary);
     }
 
-    .drag-ghost {
-      position: fixed;
-      pointer-events: none;
-      z-index: 950;
-      transform: translate(-50%, -50%) scale(1.08);
-      opacity: 0.92;
+    .drag-ghost.is-frac {
       padding: 10px 18px;
       border-radius: var(--radius-md);
       color: #FFFFFF;
@@ -283,7 +272,7 @@
     <div id="challenge-container"></div>
 
     <!-- Legenda dinâmica de soma e equivalência -->
-    <section class="math-readout frac-readout" aria-live="polite" aria-label="Soma e equivalência de frações">
+    <section class="math-readout module-readout-stack" aria-live="polite" aria-label="Soma e equivalência de frações">
       <div id="frac-eq-main" class="frac-eq-main">Trilho A: 0 | Trilho B: 0</div>
       <div id="frac-eq-badge" class="frac-eq-badge">Adicione peças nos trilhos para comparar larguras</div>
     </section>
@@ -292,7 +281,7 @@
     <main class="frac-stage" aria-label="Área de comparação de barras de frações">
       <div class="rail-block">
         <div class="rail-header">
-          <strong style="font-size: 0.92rem;">Barra Inteira (Referência)</strong>
+          <strong class="rail-ref-title">Barra Inteira (Referência)</strong>
           <span class="rail-sum">1 inteiro</span>
         </div>
         <div class="whole-bar" aria-label="Barra inteira igual a 1">1</div>

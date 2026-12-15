@@ -53,7 +53,7 @@
         </div>
       </section>
 
-      <div id="portal-feedback" class="feedback-banner" hidden></div>
+      <div id="portal-feedback" class="feedback-banner" role="status" aria-live="polite" hidden></div>
     </header>
 
     <main>
@@ -220,13 +220,14 @@
       const feedbackBanner = document.getElementById('portal-feedback');
 
       function renderPortalProgress() {
-        const overall = window.MathLabStorage.getOverallStats();
+        const progress = window.MathLabStorage.loadProgress();
+        const overall = window.MathLabStorage.getOverallStats(progress);
         progressText.textContent = `${overall.completed} de ${overall.total} desafios (${overall.percent}%)`;
         progressBar.setAttribute('aria-valuenow', String(overall.percent));
         progressFill.style.width = `${overall.percent}%`;
 
         window.MathLabStorage.MODULE_IDS.forEach((moduleId) => {
-          const stats = window.MathLabStorage.getModuleStats(moduleId);
+          const stats = window.MathLabStorage.getModuleStats(moduleId, progress);
           const badge = document.querySelector(`[data-progress-badge="${moduleId}"]`);
           if (badge) {
             badge.textContent = `${stats.completed}/${stats.total} desafios`;
@@ -264,6 +265,7 @@
         });
       });
 
+      window.addEventListener('pageshow', renderPortalProgress);
       renderPortalProgress();
     })();
   </script>

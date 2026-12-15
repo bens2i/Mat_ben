@@ -73,7 +73,6 @@
 
   const axisTop = document.getElementById('axis-top');
   const axisLeft = document.getElementById('axis-left');
-  const gridWrap = document.getElementById('mult-grid-wrap');
   const gridEl = document.getElementById('mult-grid');
   const resizeHandle = document.getElementById('resize-handle');
 
@@ -88,6 +87,7 @@
   const btnColsInc = document.getElementById('btn-cols-inc');
 
   const btnToggleSplit = document.getElementById('btn-toggle-split');
+  const splitBtnLabel = document.getElementById('split-btn-label');
   const btnSwapDims = document.getElementById('btn-swap-dims');
   const splitPanel = document.getElementById('split-slider-panel');
   const sliderSplit = document.getElementById('slider-split');
@@ -250,6 +250,9 @@
       eqSub.textContent = `${rows} ${linWord} com ${cols} ${colWord} em cada`;
     }
 
+    // Legenda acessível da grade
+    gridEl.setAttribute('aria-label', `Retângulo de ${rows} linhas por ${cols} colunas, área ${total}`);
+
     // Controles
     sliderRows.value = String(rows);
     sliderCols.value = String(cols);
@@ -262,7 +265,7 @@
     btnColsInc.disabled = cols >= GRID_SIZE;
 
     btnToggleSplit.setAttribute('aria-pressed', String(splitEnabled));
-    btnToggleSplit.textContent = splitEnabled ? '✂ Juntar Retângulo' : '✂ Cortar Retângulo';
+    splitBtnLabel.textContent = splitEnabled ? 'Juntar Retângulo' : 'Cortar Retângulo';
     btnToggleSplit.classList.toggle('btn-primary', !splitEnabled);
     btnToggleSplit.classList.toggle('btn-secondary', splitEnabled);
 
@@ -294,6 +297,7 @@
     }
 
     resizeHandle.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
       e.stopPropagation();
       dragging = true;
       pointerId = e.pointerId;
