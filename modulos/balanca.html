@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Balança de Equações — Laboratório Visual de Matemática</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23059669'/%3E%3Cline x1='16' y1='7' x2='16' y2='25' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='7' y1='11' x2='25' y2='11' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='11' y1='25' x2='21' y2='25' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* Estilos específicos do Módulo 5: Balança de Equações */
+    .module-topbar-left .btn {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .bal-readout {
+      margin-bottom: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bal-eq-main {
+      font-size: 1.65rem;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    @media (min-width: 768px) {
+      .bal-eq-main {
+        font-size: 2rem;
+      }
+    }
+
+    .bal-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 14px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: var(--color-amber-soft);
+      color: #92400E;
+      border: 1px solid var(--color-amber-border);
+    }
+
+    .bal-status-pill.is-balanced {
+      background: var(--color-green-soft);
+      color: #065F46;
+      border-color: var(--color-green-border);
+    }
+
+    .eq-x { color: var(--color-purple); }
+    .eq-one { color: var(--color-green); }
+
+    /* Palco da balança com física visual de inclinação */
+    .scale-stage {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .scale-scene {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding-top: 16px;
+      padding-bottom: 12px;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    /* Trave giratória */
+    .scale-beam-assembly {
+      position: relative;
+      width: 100%;
+      height: 195px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 50% 175px;
+    }
+
+    .scale-beam-bar {
+      position: absolute;
+      bottom: 16px;
+      left: 12%;
+      right: 12%;
+      height: 12px;
+      border-radius: var(--radius-pill);
+      background: #334155;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .scale-pivot-dot {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      width: 24px;
+      height: 24px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: #0F172A;
+      border: 3px solid #FFFFFF;
+      z-index: 4;
+    }
+
+    /* Pratos esquerdo e direito (contra-rotacionados para ficarem horizontais) */
+    .scale-pan-wrap {
+      position: absolute;
+      bottom: 24px;
+      width: 44%;
+      max-width: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 50% 100%;
+    }
+
+    .scale-pan-wrap.is-left {
+      left: 2%;
+    }
+
+    .scale-pan-wrap.is-right {
+      right: 2%;
+    }
+
+    .pan-items {
+      width: 100%;
+      min-height: 92px;
+      padding: 8px 6px 4px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      align-content: flex-end;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .pan-plate {
+      width: 100%;
+      height: 14px;
+      border-radius: 4px 4px 12px 12px;
+      background: #475569;
+      border-top: 3px solid #94A3B8;
+    }
+
+    .pan-stem {
+      width: 6px;
+      height: 20px;
+      background: #64748B;
+    }
+
+    .pan-label {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* Base fixa da balança */
+    .scale-base {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: -14px;
+    }
+
+    .scale-triangle {
+      width: 0;
+      height: 0;
+      border-left: 34px solid transparent;
+      border-right: 34px solid transparent;
+      border-bottom: 52px solid #1E293B;
+    }
+
+    .scale-foot {
+      width: 150px;
+      height: 14px;
+      border-radius: var(--radius-pill);
+      background: #0F172A;
+    }
+
+    /* Peças visuais nos pratos */
+    .item-x {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--color-purple);
+      border: 2px solid #5B21B6;
+      box-shadow: 0 3px 0 #4C1D95;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .item-one {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--color-green);
+      border: 2px solid #047857;
+      box-shadow: 0 2px 0 #065F46;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    /* Painéis de controle */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+    }
+
+    @media (min-width: 768px) {
+      .controls-grid.has-free-controls {
+        grid-template-columns: 1.25fr 1fr;
+      }
+    }
+
+    .control-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .control-card[hidden] {
+      display: none;
+    }
+
+    .control-card-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .both-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: var(--space-2);
+    }
+
+    .free-pans-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-3);
+    }
+
+    .free-pan-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .free-pan-col h3 {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .card-footer-row {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--border-subtle);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="module-header"></div>
+    <div id="challenge-container"></div>
+
+    <!-- Legenda dinâmica da equação -->
+    <section class="math-readout bal-readout" aria-live="polite" aria-label="Equação atual da balança">
+      <div id="bal-eq-main" class="bal-eq-main">x + 2 = 5</div>
+      <div id="bal-status-pill" class="bal-status-pill is-balanced">Balança equilibrada!</div>
+    </section>
+
+    <!-- Palco visual da balança -->
+    <main class="scale-stage" aria-label="Balança de dois pratos">
+      <div class="scale-scene">
+        <div id="scale-beam-assembly" class="scale-beam-assembly">
+          <div class="scale-beam-bar"></div>
+          <div class="scale-pivot-dot"></div>
+
+          <!-- Prato Esquerdo -->
+          <div id="pan-left-wrap" class="scale-pan-wrap is-left">
+            <div id="pan-left-items" class="pan-items" aria-label="Prato esquerdo"></div>
+            <div class="pan-plate"></div>
+            <div class="pan-stem"></div>
+            <span class="pan-label">Esquerda</span>
+          </div>
+
+          <!-- Prato Direito -->
+          <div id="pan-right-wrap" class="scale-pan-wrap is-right">
+            <div id="pan-right-items" class="pan-items" aria-label="Prato direito"></div>
+            <div class="pan-plate"></div>
+            <div class="pan-stem"></div>
+            <span class="pan-label">Direita</span>
+          </div>
+        </div>
+
+        <div class="scale-base" aria-hidden="true">
+          <div class="scale-triangle"></div>
+          <div class="scale-foot"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Controles simultâneos (princípio da igualdade) + controles livres -->
+    <section id="controls-grid" class="controls-grid" aria-label="Controles da balança">
+      <div class="control-card">
+        <h2 class="control-card-title">Fazer nos DOIS pratos ao mesmo tempo (mantém o equilíbrio)</h2>
+        <div class="both-actions-grid">
+          <button id="btn-both-sub-1" type="button" class="btn btn-primary">− 1 nos dois pratos</button>
+          <button id="btn-both-add-1" type="button" class="btn btn-secondary">+ 1 nos dois pratos</button>
+          <button id="btn-both-div-2" type="button" class="btn btn-primary">÷ 2 nos dois pratos</button>
+          <button id="btn-both-div-3" type="button" class="btn btn-primary">÷ 3 nos dois pratos</button>
+          <button id="btn-both-sub-x" type="button" class="btn btn-secondary">− x nos dois pratos</button>
+        </div>
+        <div class="card-footer-row">
+          <button id="btn-reset-scale" type="button" class="btn btn-ghost">Reiniciar equação</button>
+        </div>
+      </div>
+
+      <div id="free-controls-card" class="control-card">
+        <h2 class="control-card-title">Modo Livre: testar peso por prato</h2>
+        <div class="free-pans-grid">
+          <div class="free-pan-col">
+            <h3>Prato Esquerdo</h3>
+            <button id="btn-left-add-1" type="button" class="btn btn-secondary">+ 1 (Esq)</button>
+            <button id="btn-left-sub-1" type="button" class="btn btn-ghost">− 1 (Esq)</button>
+            <button id="btn-left-add-x" type="button" class="btn btn-secondary">+ x (Esq)</button>
+          </div>
+          <div class="free-pan-col">
+            <h3>Prato Direito</h3>
+            <button id="btn-right-add-1" type="button" class="btn btn-secondary">+ 1 (Dir)</button>
+            <button id="btn-right-sub-1" type="button" class="btn btn-ghost">− 1 (Dir)</button>
+            <button id="btn-right-add-x" type="button" class="btn btn-secondary">+ x (Dir)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/ui-helpers.js"></script>
+  <script src="../js/mod-balanca.js"></script>
+</body>
+</html>
