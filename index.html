@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratório Visual de Matemática</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Crect x='5' y='5' width='9' height='9' rx='2' fill='%23fff'/%3E%3Crect x='18' y='5' width='9' height='9' rx='2' fill='%23fff' fill-opacity='.65'/%3E%3Crect x='5' y='18' width='9' height='9' rx='2' fill='%23fff' fill-opacity='.65'/%3E%3Ccircle cx='22.5' cy='22.5' r='4.5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="portal-header">
+      <div class="portal-brand">
+        <div class="portal-logo" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+            <rect x="3" y="3" width="11" height="11" rx="3" fill="currentColor" fill-opacity="0.95"/>
+            <rect x="18" y="3" width="11" height="11" rx="3" fill="currentColor" fill-opacity="0.6"/>
+            <rect x="3" y="18" width="11" height="11" rx="3" fill="currentColor" fill-opacity="0.6"/>
+            <circle cx="23.5" cy="23.5" r="5.5" fill="currentColor" fill-opacity="0.95"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="portal-title">Laboratório Visual de Matemática</h1>
+          <p class="portal-subtitle">
+            Mexa nas peças para enxergar como os números funcionam. Escolha uma trilha abaixo para começar.
+          </p>
+        </div>
+      </div>
+
+      <section class="progress-card" aria-label="Progresso geral">
+        <div class="progress-info">
+          <div class="progress-header-row">
+            <span class="progress-label">Seu progresso nas trilhas</span>
+            <span id="overall-progress-text" class="progress-count">0 de 15 desafios (0%)</span>
+          </div>
+          <div
+            id="overall-progress-bar"
+            class="progress-track"
+            role="progressbar"
+            aria-label="Porcentagem de desafios concluídos"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div id="overall-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="progress-actions">
+          <button id="btn-reset-progress" type="button" class="btn btn-danger-soft">
+            Resetar progresso
+          </button>
+        </div>
+      </section>
+
+      <div id="portal-feedback" class="feedback-banner" hidden></div>
+    </header>
+
+    <main>
+      <h2 class="section-heading">Trilhas Interativas</h2>
+
+      <section class="modules-grid" aria-label="Mapa de módulos de matemática">
+        <!-- Módulo 1: Blocos Base 10 -->
+        <article class="module-card" data-module="base10">
+          <div class="module-card-top">
+            <div class="module-icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                <rect x="4" y="6" width="14" height="14" rx="2.5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2"/>
+                <rect x="21" y="6" width="5" height="24" rx="2" fill="currentColor" fill-opacity="0.75"/>
+                <rect x="29" y="23" width="5" height="7" rx="1.5" fill="currentColor"/>
+                <rect x="4" y="24" width="6" height="6" rx="1.5" fill="currentColor"/>
+                <rect x="12" y="24" width="6" height="6" rx="1.5" fill="currentColor" fill-opacity="0.5"/>
+              </svg>
+            </div>
+            <span class="module-badge" data-progress-badge="base10">0/3 desafios</span>
+          </div>
+          <div class="module-card-body">
+            <h3 class="module-card-title">1. Blocos Base 10</h3>
+            <p class="module-card-desc">Junte cubinhos, barras e placas para ver dezenas e centenas se formarem.</p>
+          </div>
+          <div class="module-card-footer">
+            <div class="challenge-dots" data-dots="base10" aria-label="Desafios concluídos">
+              <span class="challenge-dot" data-dot="1">1</span>
+              <span class="challenge-dot" data-dot="2">2</span>
+              <span class="challenge-dot" data-dot="3">3</span>
+            </div>
+            <a href="modulos/base10.html" class="btn module-cta">Explorar</a>
+          </div>
+        </article>
+
+        <!-- Módulo 2: Retângulo de Multiplicação -->
+        <article class="module-card" data-module="multiplicacao">
+          <div class="module-card-top">
+            <div class="module-icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                <rect x="4" y="6" width="16" height="24" rx="2.5" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="2"/>
+                <rect x="22" y="6" width="10" height="24" rx="2.5" fill="currentColor" fill-opacity="0.72"/>
+                <line x1="4" y1="14" x2="20" y2="14" stroke="currentColor" stroke-width="1.5"/>
+                <line x1="4" y1="22" x2="20" y2="22" stroke="currentColor" stroke-width="1.5"/>
+                <line x1="12" y1="6" x2="12" y2="30" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <span class="module-badge" data-progress-badge="multiplicacao">0/3 desafios</span>
+          </div>
+          <div class="module-card-body">
+            <h3 class="module-card-title">2. Retângulo de Multiplicação</h3>
+            <p class="module-card-desc">Monte grades e corte o retângulo em partes para entender a tabuada.</p>
+          </div>
+          <div class="module-card-footer">
+            <div class="challenge-dots" data-dots="multiplicacao" aria-label="Desafios concluídos">
+              <span class="challenge-dot" data-dot="1">1</span>
+              <span class="challenge-dot" data-dot="2">2</span>
+              <span class="challenge-dot" data-dot="3">3</span>
+            </div>
+            <a href="modulos/multiplicacao.html" class="btn module-cta">Explorar</a>
+          </div>
+        </article>
+
+        <!-- Módulo 3: Barras de Frações -->
+        <article class="module-card" data-module="fracoes">
+          <div class="module-card-top">
+            <div class="module-icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                <rect x="4" y="6" width="28" height="6" rx="2" fill="currentColor"/>
+                <rect x="4" y="15" width="13" height="6" rx="2" fill="currentColor" fill-opacity="0.7"/>
+                <rect x="19" y="15" width="13" height="6" rx="2" fill="currentColor" fill-opacity="0.35"/>
+                <rect x="4" y="24" width="8" height="6" rx="2" fill="currentColor" fill-opacity="0.55"/>
+                <rect x="14" y="24" width="8" height="6" rx="2" fill="currentColor" fill-opacity="0.55"/>
+                <rect x="24" y="24" width="8" height="6" rx="2" fill="currentColor" fill-opacity="0.25"/>
+              </svg>
+            </div>
+            <span class="module-badge" data-progress-badge="fracoes">0/3 desafios</span>
+          </div>
+          <div class="module-card-body">
+            <h3 class="module-card-title">3. Barras de Frações</h3>
+            <p class="module-card-desc">Encaixe barras coloridas e compare pedaços que têm o mesmo tamanho.</p>
+          </div>
+          <div class="module-card-footer">
+            <div class="challenge-dots" data-dots="fracoes" aria-label="Desafios concluídos">
+              <span class="challenge-dot" data-dot="1">1</span>
+              <span class="challenge-dot" data-dot="2">2</span>
+              <span class="challenge-dot" data-dot="3">3</span>
+            </div>
+            <a href="modulos/fracoes.html" class="btn module-cta">Explorar</a>
+          </div>
+        </article>
+
+        <!-- Módulo 4: Elevador de Subsolo -->
+        <article class="module-card" data-module="negativos">
+          <div class="module-card-top">
+            <div class="module-icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                <rect x="9" y="4" width="18" height="28" rx="3" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2"/>
+                <line x1="9" y1="18" x2="27" y2="18" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M18 8L22 13H14L18 8Z" fill="currentColor"/>
+                <path d="M18 28L14 23H22L18 28Z" fill="currentColor"/>
+              </svg>
+            </div>
+            <span class="module-badge" data-progress-badge="negativos">0/3 desafios</span>
+          </div>
+          <div class="module-card-body">
+            <h3 class="module-card-title">4. Elevador de Subsolo</h3>
+            <p class="module-card-desc">Suba e desça andares acima e abaixo do térreo com números negativos.</p>
+          </div>
+          <div class="module-card-footer">
+            <div class="challenge-dots" data-dots="negativos" aria-label="Desafios concluídos">
+              <span class="challenge-dot" data-dot="1">1</span>
+              <span class="challenge-dot" data-dot="2">2</span>
+              <span class="challenge-dot" data-dot="3">3</span>
+            </div>
+            <a href="modulos/negativos.html" class="btn module-cta">Explorar</a>
+          </div>
+        </article>
+
+        <!-- Módulo 5: Balança de Equações -->
+        <article class="module-card" data-module="balanca">
+          <div class="module-card-top">
+            <div class="module-icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                <line x1="18" y1="7" x2="18" y2="29" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="11" y1="29" x2="25" y2="29" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="6" y1="12" x2="30" y2="12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M6 12L3 20H11L8 12" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M28 12L25 20H33L30 12" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="module-badge" data-progress-badge="balanca">0/3 desafios</span>
+          </div>
+          <div class="module-card-body">
+            <h3 class="module-card-title">5. Balança de Equações</h3>
+            <p class="module-card-desc">Equilibre os dois pratos e descubra o valor da caixa misteriosa x.</p>
+          </div>
+          <div class="module-card-footer">
+            <div class="challenge-dots" data-dots="balanca" aria-label="Desafios concluídos">
+              <span class="challenge-dot" data-dot="1">1</span>
+              <span class="challenge-dot" data-dot="2">2</span>
+              <span class="challenge-dot" data-dot="3">3</span>
+            </div>
+            <a href="modulos/balanca.html" class="btn module-cta">Explorar</a>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="portal-footer">
+      Laboratório Visual de Matemática Básica — Ensino Fundamental (100% offline no navegador)
+    </footer>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/ui-helpers.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const progressText = document.getElementById('overall-progress-text');
+      const progressBar = document.getElementById('overall-progress-bar');
+      const progressFill = document.getElementById('overall-progress-fill');
+      const resetBtn = document.getElementById('btn-reset-progress');
+      const feedbackBanner = document.getElementById('portal-feedback');
+
+      function renderPortalProgress() {
+        const overall = window.MathLabStorage.getOverallStats();
+        progressText.textContent = `${overall.completed} de ${overall.total} desafios (${overall.percent}%)`;
+        progressBar.setAttribute('aria-valuenow', String(overall.percent));
+        progressFill.style.width = `${overall.percent}%`;
+
+        window.MathLabStorage.MODULE_IDS.forEach((moduleId) => {
+          const stats = window.MathLabStorage.getModuleStats(moduleId);
+          const badge = document.querySelector(`[data-progress-badge="${moduleId}"]`);
+          if (badge) {
+            badge.textContent = `${stats.completed}/${stats.total} desafios`;
+            badge.classList.toggle('is-complete', stats.completed === stats.total);
+          }
+
+          const dotsWrap = document.querySelector(`[data-dots="${moduleId}"]`);
+          if (dotsWrap) {
+            const dots = dotsWrap.querySelectorAll('.challenge-dot');
+            dots.forEach((dot) => {
+              const num = Number(dot.dataset.dot);
+              const done = stats.completedChallenges.includes(num);
+              dot.classList.toggle('is-done', done);
+              dot.textContent = done ? '✓' : String(num);
+            });
+          }
+        });
+      }
+
+      resetBtn.addEventListener('click', () => {
+        window.MathLabUI.showConfirmModal({
+          title: 'Resetar todo o progresso?',
+          message: 'Todos os desafios concluídos voltarão para o início para você praticar novamente.',
+          confirmLabel: 'Sim, resetar',
+          cancelLabel: 'Cancelar',
+          confirmClass: 'btn-danger-soft',
+          onConfirm: () => {
+            window.MathLabStorage.resetProgress();
+            renderPortalProgress();
+            window.MathLabUI.setFeedback(feedbackBanner, {
+              type: 'info',
+              message: 'Progresso zerado. Você já pode começar as trilhas novamente!'
+            });
+          }
+        });
+      });
+
+      renderPortalProgress();
+    })();
+  </script>
+</body>
+</html>
