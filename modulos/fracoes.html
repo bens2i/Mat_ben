@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barras de Frações — Laboratório Visual de Matemática</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237C3AED'/%3E%3Crect x='4' y='6' width='24' height='5' rx='2' fill='%23fff'/%3E%3Crect x='4' y='14' width='11' height='5' rx='2' fill='%23DDD6FE'/%3E%3Crect x='17' y='14' width='11' height='5' rx='2' fill='%23DDD6FE'/%3E%3Crect x='4' y='22' width='7' height='5' rx='2' fill='%23FDE68A'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* Estilos específicos do Módulo 3: Barras de Frações */
+    .module-topbar-left .btn {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .frac-readout {
+      margin-bottom: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .frac-eq-main {
+      font-size: 1.35rem;
+      line-height: 1.3;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    @media (min-width: 768px) {
+      .frac-eq-main {
+        font-size: 1.6rem;
+      }
+    }
+
+    .frac-eq-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 14px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .frac-eq-badge.is-equal {
+      background: var(--color-green-soft);
+      color: var(--color-green);
+      border: 1px solid var(--color-green-border);
+    }
+
+    /* Palco das barras */
+    .frac-stage {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .rail-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rail-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .rail-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .rail-select-btn {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .rail-select-btn.is-active {
+      border-color: var(--color-purple);
+      background: var(--color-purple-soft);
+      color: var(--color-purple);
+    }
+
+    .rail-sum {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .rail-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rail-tools .btn {
+      padding: 6px 12px;
+      font-size: 0.84rem;
+    }
+
+    /* Barra inteira de referência (1) */
+    .whole-bar {
+      width: 100%;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background: #0F172A;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    /* Trilho magnético */
+    .fraction-rail {
+      position: relative;
+      width: 100%;
+      min-height: 58px;
+      border-radius: var(--radius-md);
+      background: var(--bg-page);
+      border: 2px dashed var(--border-strong);
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .fraction-rail.is-selected {
+      border-color: var(--color-purple);
+      border-style: solid;
+      background: #FAF5FF;
+    }
+
+    .fraction-rail.is-drop-over {
+      border-color: var(--color-blue);
+      background: var(--color-blue-soft);
+    }
+
+    .fraction-rail.is-overflow {
+      border-color: var(--color-amber);
+    }
+
+    .rail-placeholder {
+      margin: auto;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      padding: 0 var(--space-3);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    /* Peça encaixada no trilho */
+    .rail-piece {
+      min-height: 54px;
+      border: 0;
+      border-right: 2px solid rgba(255, 255, 255, 0.85);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0 2px;
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: filter var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .rail-piece:hover {
+      filter: brightness(1.08);
+    }
+
+    .rail-piece:active {
+      transform: scale(0.96);
+    }
+
+    /* Bandeja de peças disponíveis */
+    .palette-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .palette-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+      gap: var(--space-2);
+    }
+
+    .palette-piece-btn {
+      min-height: 48px;
+      min-width: 44px;
+      border: 0;
+      border-radius: var(--radius-md);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition-fast), filter var(--transition-fast);
+    }
+
+    .palette-piece-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .palette-piece-btn:active {
+      cursor: grabbing;
+      transform: scale(0.96);
+    }
+
+    .palette-tip {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 950;
+      transform: translate(-50%, -50%) scale(1.08);
+      opacity: 0.92;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      box-shadow: var(--shadow-lg);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="module-header"></div>
+    <div id="challenge-container"></div>
+
+    <!-- Legenda dinâmica de soma e equivalência -->
+    <section class="math-readout frac-readout" aria-live="polite" aria-label="Soma e equivalência de frações">
+      <div id="frac-eq-main" class="frac-eq-main">Trilho A: 0 | Trilho B: 0</div>
+      <div id="frac-eq-badge" class="frac-eq-badge">Adicione peças nos trilhos para comparar larguras</div>
+    </section>
+
+    <!-- Palco com barra inteira (1) e 2 trilhos magnéticos -->
+    <main class="frac-stage" aria-label="Área de comparação de barras de frações">
+      <div class="rail-block">
+        <div class="rail-header">
+          <strong style="font-size: 0.92rem;">Barra Inteira (Referência)</strong>
+          <span class="rail-sum">1 inteiro</span>
+        </div>
+        <div class="whole-bar" aria-label="Barra inteira igual a 1">1</div>
+      </div>
+
+      <!-- Trilho A -->
+      <div class="rail-block" data-rail-block="A">
+        <div class="rail-header">
+          <div class="rail-title-wrap">
+            <button id="btn-select-A" type="button" class="rail-select-btn is-active" aria-pressed="true">Trilho A</button>
+            <span id="sum-A" class="rail-sum">0</span>
+          </div>
+          <div class="rail-tools">
+            <button id="btn-subdivide-A" type="button" class="btn btn-secondary">Subdividir (÷2)</button>
+            <button id="btn-clear-A" type="button" class="btn btn-ghost">Limpar</button>
+          </div>
+        </div>
+        <div id="rail-A" class="fraction-rail is-selected" data-rail="A" aria-label="Trilho A de frações"></div>
+      </div>
+
+      <!-- Trilho B -->
+      <div class="rail-block" data-rail-block="B">
+        <div class="rail-header">
+          <div class="rail-title-wrap">
+            <button id="btn-select-B" type="button" class="rail-select-btn" aria-pressed="false">Trilho B</button>
+            <span id="sum-B" class="rail-sum">0</span>
+          </div>
+          <div class="rail-tools">
+            <button id="btn-subdivide-B" type="button" class="btn btn-secondary">Subdividir (÷2)</button>
+            <button id="btn-clear-B" type="button" class="btn btn-ghost">Limpar</button>
+          </div>
+        </div>
+        <div id="rail-B" class="fraction-rail" data-rail="B" aria-label="Trilho B de frações"></div>
+      </div>
+    </main>
+
+    <!-- Bandeja de peças fracionárias -->
+    <section class="palette-card" aria-label="Peças de frações disponíveis">
+      <h2 class="palette-title">Peças de Fração (toque ou arraste para um trilho)</h2>
+      <div id="palette-grid" class="palette-grid"></div>
+      <p class="palette-tip">Toque em uma peça já encaixada no trilho para removê-la. Use "Subdividir (÷2)" para partir peças ao meio.</p>
+    </section>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/ui-helpers.js"></script>
+  <script src="../js/mod-fracoes.js"></script>
+</body>
+</html>
