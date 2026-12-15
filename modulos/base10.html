@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blocos Base 10 — Laboratório Visual de Matemática</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Crect x='5' y='5' width='9' height='9' rx='2' fill='%23fff'/%3E%3Crect x='18' y='5' width='9' height='9' rx='2' fill='%23fff' fill-opacity='.65'/%3E%3Crect x='5' y='18' width='9' height='9' rx='2' fill='%23fff' fill-opacity='.65'/%3E%3Ccircle cx='22.5' cy='22.5' r='4.5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* Estilos específicos do Módulo 1: Blocos Base 10 */
+    .base10-readout-wrap {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    @media (min-width: 768px) {
+      .base10-readout-wrap {
+        grid-template-columns: 1.4fr 1fr;
+        align-items: stretch;
+      }
+    }
+
+    .base10-equation {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .base10-total-num {
+      font-size: 2rem;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .base10-decomp {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .place-value-table {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-2);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pv-cell {
+      border-radius: var(--radius-md);
+      padding: var(--space-2);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pv-cell.is-c { background: var(--color-blue-soft); color: var(--color-blue); }
+    .pv-cell.is-d { background: var(--color-amber-soft); color: var(--color-amber); }
+    .pv-cell.is-u { background: var(--color-green-soft); color: var(--color-green); }
+
+    .pv-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .pv-digit {
+      font-family: var(--font-mono);
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    /* Mesa interativa das 3 colunas */
+    .base10-board {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    @media (min-width: 768px) {
+      .base10-board {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .b10-col {
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .b10-col.is-drop-target {
+      border-style: dashed;
+      border-color: var(--color-blue);
+      background-color: var(--color-blue-soft);
+    }
+
+    .b10-col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .b10-col-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .b10-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .b10-col[data-place="hundreds"] .b10-dot { background: var(--color-blue); }
+    .b10-col[data-place="tens"] .b10-dot { background: var(--color-amber); }
+    .b10-col[data-place="units"] .b10-dot { background: var(--color-green); }
+
+    .b10-col-value {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .b10-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2);
+    }
+
+    .b10-btn-add {
+      color: var(--text-inverse);
+    }
+
+    .b10-col[data-place="hundreds"] .b10-btn-add { background: var(--color-blue); }
+    .b10-col[data-place="tens"] .b10-btn-add { background: var(--color-amber); }
+    .b10-col[data-place="units"] .b10-btn-add { background: var(--color-green); }
+
+    .b10-tray {
+      min-height: 168px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 8px;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .b10-empty {
+      width: 100%;
+      margin: auto;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: var(--space-4) var(--space-2);
+    }
+
+    /* Peças visuais táteis */
+    .b10-piece {
+      position: relative;
+      border: 0;
+      padding: 0;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .b10-piece:active {
+      cursor: grabbing;
+      transform: scale(0.95);
+    }
+
+    /* Placa (100): grade 10x10 */
+    .piece-hundred {
+      width: 68px;
+      height: 68px;
+      border-radius: 6px;
+      background-color: var(--color-blue);
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.28) 1px, transparent 1px);
+      background-size: 6.8px 6.8px;
+      border: 2px solid #1D4ED8;
+      box-shadow: 0 2px 0 #1E40AF;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
+    }
+
+    /* Barra (10): 10 segmentos verticais */
+    .piece-ten {
+      width: 22px;
+      height: 80px;
+      min-width: 22px;
+      border-radius: 5px;
+      background-color: var(--color-amber);
+      background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.38) 1px, transparent 1px);
+      background-size: 100% 8px;
+      border: 2px solid #B45309;
+      box-shadow: 0 2px 0 #92400E;
+    }
+
+    /* Área de clique confortável para barra (10) em touch */
+    .piece-ten-wrap {
+      min-width: 44px;
+      min-height: 84px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border-radius: var(--radius-sm);
+    }
+
+    .piece-ten-wrap:hover {
+      background: var(--color-amber-soft);
+    }
+
+    /* Cubinho (1) */
+    .piece-unit {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      background-color: var(--color-green);
+      border: 2px solid #047857;
+      box-shadow: 0 2px 0 #065F46;
+      cursor: pointer;
+    }
+
+    .b10-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .b10-action-row .btn {
+      flex: 1;
+      font-size: 0.86rem;
+      padding: 8px 10px;
+    }
+
+    .b10-action-row .btn[hidden] {
+      display: none;
+    }
+
+    .module-topbar-left .btn {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .b10-footer-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3) var(--space-4);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .b10-drag-tip {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* Peça fantasma durante arraste por Pointer Events */
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 900;
+      opacity: 0.88;
+      transform: translate(-50%, -50%) scale(1.08);
+      filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.22));
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0.3; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .is-pop {
+      animation: popIn 240ms ease-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="module-header"></div>
+    <div id="challenge-container"></div>
+
+    <!-- Legenda dinâmica e Quadro C D U -->
+    <section class="base10-readout-wrap" aria-label="Leitura do número formado">
+      <div class="math-readout base10-equation" aria-live="polite">
+        <span id="readout-main" class="base10-total-num">0</span>
+        <span id="readout-decomp" class="base10-decomp">0 + 0 + 0</span>
+      </div>
+
+      <div class="place-value-table" aria-label="Quadro de valor posicional">
+        <div class="pv-cell is-c">
+          <span class="pv-label">Centenas</span>
+          <span id="pv-c" class="pv-digit">0</span>
+        </div>
+        <div class="pv-cell is-d">
+          <span class="pv-label">Dezenas</span>
+          <span id="pv-d" class="pv-digit">0</span>
+        </div>
+        <div class="pv-cell is-u">
+          <span class="pv-label">Unidades</span>
+          <span id="pv-u" class="pv-digit">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mesa interativa com 3 colunas -->
+    <main class="base10-board" aria-label="Mesa de Blocos Base 10">
+      <!-- Centenas -->
+      <section class="b10-col" data-place="hundreds" id="col-hundreds" aria-label="Coluna das Centenas">
+        <div class="b10-col-header">
+          <h2 class="b10-col-title"><span class="b10-dot"></span>Placas (100)</h2>
+          <span id="val-hundreds" class="b10-col-value">0</span>
+        </div>
+        <div class="b10-controls">
+          <button id="btn-add-100" type="button" class="btn b10-btn-add">+ 100</button>
+          <button id="btn-rem-100" type="button" class="btn btn-secondary">− 100</button>
+        </div>
+        <div id="tray-hundreds" class="b10-tray" aria-live="polite"></div>
+        <div class="b10-action-row">
+          <button id="btn-ungroup-100" type="button" class="btn btn-ghost">Desagrupar 1 → 10 D</button>
+        </div>
+      </section>
+
+      <!-- Dezenas -->
+      <section class="b10-col" data-place="tens" id="col-tens" aria-label="Coluna das Dezenas">
+        <div class="b10-col-header">
+          <h2 class="b10-col-title"><span class="b10-dot"></span>Barras (10)</h2>
+          <span id="val-tens" class="b10-col-value">0</span>
+        </div>
+        <div class="b10-controls">
+          <button id="btn-add-10" type="button" class="btn b10-btn-add">+ 10</button>
+          <button id="btn-rem-10" type="button" class="btn btn-secondary">− 10</button>
+        </div>
+        <div id="tray-tens" class="b10-tray" aria-live="polite"></div>
+        <div class="b10-action-row">
+          <button id="btn-ungroup-10" type="button" class="btn btn-ghost">Desagrupar 1 → 10 U</button>
+          <button id="btn-group-10" type="button" class="btn btn-ghost" hidden>Juntar 10 D → 1 C</button>
+        </div>
+      </section>
+
+      <!-- Unidades -->
+      <section class="b10-col" data-place="units" id="col-units" aria-label="Coluna das Unidades">
+        <div class="b10-col-header">
+          <h2 class="b10-col-title"><span class="b10-dot"></span>Cubinhos (1)</h2>
+          <span id="val-units" class="b10-col-value">0</span>
+        </div>
+        <div class="b10-controls">
+          <button id="btn-add-1" type="button" class="btn b10-btn-add">+ 1</button>
+          <button id="btn-rem-1" type="button" class="btn btn-secondary">− 1</button>
+        </div>
+        <div id="tray-units" class="b10-tray" aria-live="polite"></div>
+        <div class="b10-action-row">
+          <button id="btn-group-1" type="button" class="btn btn-ghost" hidden>Juntar 10 U → 1 D</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Barra inferior -->
+    <footer class="b10-footer-tools">
+      <p class="b10-drag-tip">Dica: toque ou arraste uma barra (10) para os cubinhos para desagrupar.</p>
+      <button id="btn-reset-board" type="button" class="btn btn-secondary">Reiniciar mesa</button>
+    </footer>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/ui-helpers.js"></script>
+  <script src="../js/mod-base10.js"></script>
+</body>
+</html>
