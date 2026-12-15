@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retângulo de Multiplicação — Laboratório Visual de Matemática</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230891B2'/%3E%3Crect x='5' y='6' width='12' height='20' rx='2' fill='%23fff'/%3E%3Crect x='19' y='6' width='8' height='20' rx='2' fill='%23FDE68A'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* Estilos específicos do Módulo 2: Retângulo de Multiplicação */
+    .module-topbar-left .btn {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mult-readout {
+      margin-bottom: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mult-eq-main {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    @media (min-width: 768px) {
+      .mult-eq-main {
+        font-size: 1.85rem;
+      }
+    }
+
+    .mult-eq-sub {
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .eq-part-a {
+      color: var(--color-teal);
+    }
+
+    .eq-part-b {
+      color: var(--color-amber);
+    }
+
+    .mult-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+      align-items: start;
+    }
+
+    @media (min-width: 768px) {
+      .mult-layout {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+      }
+    }
+
+    /* Palco da grade 10x10 */
+    .grid-stage-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .grid-frame {
+      width: 100%;
+      max-width: 440px;
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      grid-template-rows: 26px 1fr;
+      gap: 6px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .axis-top {
+      grid-column: 2;
+      grid-row: 1;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .axis-left {
+      grid-column: 1;
+      grid-row: 2;
+      height: 100%;
+      width: 100%;
+      display: grid;
+      grid-template-rows: repeat(10, 1fr);
+      align-items: center;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .axis-label.is-active {
+      color: var(--color-teal);
+      font-weight: 800;
+    }
+
+    .mult-grid-wrap {
+      grid-column: 2;
+      grid-row: 2;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .mult-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
+      gap: 3px;
+    }
+
+    .grid-cell {
+      border-radius: 4px;
+      background: #E2E8F0;
+      border: 1px solid #CBD5E1;
+      transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+      cursor: pointer;
+    }
+
+    .grid-cell.is-part-a {
+      background: var(--color-teal);
+      border-color: #0E7490;
+    }
+
+    .grid-cell.is-part-b {
+      background: var(--color-amber);
+      border-color: #B45309;
+    }
+
+    .grid-cell.is-split-edge {
+      box-shadow: inset -3px 0 0 #FFFFFF;
+    }
+
+    /* Alça de arraste no canto inferior-direito do retângulo ativo */
+    .resize-handle {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      transform: translate(-50%, -50%);
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 3px solid var(--color-blue);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: nwse-resize;
+      touch-action: none;
+      z-index: 10;
+      color: var(--color-blue);
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .resize-handle:active {
+      transform: translate(-50%, -50%) scale(1.1);
+      background: var(--color-blue-soft);
+    }
+
+    /* Painel de controles */
+    .mult-controls-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .control-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .control-value-pill {
+      font-family: var(--font-mono);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      font-weight: 800;
+    }
+
+    .stepper-slider-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .stepper-slider-row input[type="range"] {
+      flex: 1;
+      min-height: 44px;
+      accent-color: var(--color-teal);
+      cursor: pointer;
+    }
+
+    .stepper-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .split-box {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .split-toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .split-toggle-row .btn {
+      flex: 1;
+    }
+
+    .split-slider-panel[hidden] {
+      display: none;
+    }
+
+    .split-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2);
+    }
+
+    .split-chip {
+      border-radius: var(--radius-md);
+      padding: var(--space-2) var(--space-3);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .split-chip.is-a {
+      background: var(--color-teal-soft);
+      color: var(--color-teal);
+      border: 1px solid var(--color-teal-border);
+    }
+
+    .split-chip.is-b {
+      background: var(--color-amber-soft);
+      color: var(--color-amber);
+      border: 1px solid var(--color-amber-border);
+    }
+
+    .stage-tip {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="module-header"></div>
+    <div id="challenge-container"></div>
+
+    <!-- Legenda dinâmica em tempo real -->
+    <section class="math-readout mult-readout" aria-live="polite" aria-label="Equação da multiplicação">
+      <div id="mult-eq-main" class="mult-eq-main">4 × 5 = 20</div>
+      <div id="mult-eq-sub" class="mult-eq-sub">4 linhas com 5 quadradinhos em cada linha</div>
+    </section>
+
+    <main class="mult-layout">
+      <!-- Grade interativa 10x10 -->
+      <section class="grid-stage-card" aria-label="Grade interativa de multiplicação">
+        <div class="grid-frame">
+          <div id="axis-top" class="axis-top" aria-hidden="true"></div>
+          <div id="axis-left" class="axis-left" aria-hidden="true"></div>
+
+          <div id="mult-grid-wrap" class="mult-grid-wrap">
+            <div id="mult-grid" class="mult-grid" role="application" aria-label="Grade de 10 por 10 quadradinhos"></div>
+            <button
+              id="resize-handle"
+              type="button"
+              class="resize-handle"
+              aria-label="Arraste este canto para mudar o tamanho do retângulo"
+              title="Arraste para redimensionar"
+            >↘</button>
+          </div>
+        </div>
+        <p class="stage-tip">Toque em qualquer quadradinho ou arraste o botão azul ↘ para ajustar o retângulo.</p>
+      </section>
+
+      <!-- Controles de Linhas, Colunas e Cortar Retângulo -->
+      <section class="mult-controls-card" aria-label="Controles do retângulo">
+        <div class="control-group">
+          <div class="control-header">
+            <label for="slider-rows">Linhas (altura)</label>
+            <span id="val-rows" class="control-value-pill">4</span>
+          </div>
+          <div class="stepper-slider-row">
+            <button id="btn-rows-dec" type="button" class="btn btn-secondary stepper-btn" aria-label="Diminuir linhas">−</button>
+            <input id="slider-rows" type="range" min="1" max="10" value="4">
+            <button id="btn-rows-inc" type="button" class="btn btn-secondary stepper-btn" aria-label="Aumentar linhas">+</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="slider-cols">Colunas (largura)</label>
+            <span id="val-cols" class="control-value-pill">5</span>
+          </div>
+          <div class="stepper-slider-row">
+            <button id="btn-cols-dec" type="button" class="btn btn-secondary stepper-btn" aria-label="Diminuir colunas">−</button>
+            <input id="slider-cols" type="range" min="1" max="10" value="5">
+            <button id="btn-cols-inc" type="button" class="btn btn-secondary stepper-btn" aria-label="Aumentar colunas">+</button>
+          </div>
+        </div>
+
+        <div class="split-box">
+          <div class="split-toggle-row">
+            <button id="btn-toggle-split" type="button" class="btn btn-primary" aria-pressed="false">
+              ✂ Cortar Retângulo
+            </button>
+            <button id="btn-swap-dims" type="button" class="btn btn-secondary">
+              ↻ Girar
+            </button>
+          </div>
+
+          <div id="split-slider-panel" class="split-slider-panel" hidden>
+            <div class="control-group">
+              <div class="control-header">
+                <label for="slider-split">Posição do corte</label>
+                <span id="val-split" class="control-value-pill">2 + 3</span>
+              </div>
+              <div class="stepper-slider-row">
+                <button id="btn-split-dec" type="button" class="btn btn-secondary stepper-btn" aria-label="Mover corte para esquerda">−</button>
+                <input id="slider-split" type="range" min="1" max="4" value="2">
+                <button id="btn-split-inc" type="button" class="btn btn-secondary stepper-btn" aria-label="Mover corte para direita">+</button>
+              </div>
+            </div>
+
+            <div class="split-summary">
+              <div id="chip-part-a" class="split-chip is-a">4 × 2 = 8</div>
+              <div id="chip-part-b" class="split-chip is-b">4 × 3 = 12</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/ui-helpers.js"></script>
+  <script src="../js/mod-multiplicacao.js"></script>
+</body>
+</html>
