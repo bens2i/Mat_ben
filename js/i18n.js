@@ -341,7 +341,29 @@
       'geo.hint2Area': 'Área atual: {area}, Perímetro: {perim}. Primeiro ajuste para ter Área = 4.',
       'geo.hint2Perim': 'Área está em 4, mas Perímetro está em {perim}. Estique a forma (ex: 1×4 ou em L) para chegar em Perímetro 10!',
       'geo.hint3Left': 'Mantenha o lado esquerdo fixo e pinte o reflexo no lado direito.',
-      'geo.hint3Sym': 'Quase lá! Compare cada linha: o quadradinho da direita deve estar à mesma distância do eixo.'
+      'geo.hint3Sym': 'Quase lá! Compare cada linha: o quadradinho da direita deve estar à mesma distância do eixo.',
+
+      // Módulo 9: Relógio e Régua
+      'medidas.title': 'Relógio e Régua',
+      'medidas.subtitle': 'Gire os ponteiros do relógio e meça comprimentos em centímetros e milímetros.',
+      'medidas.freeInstruction': 'Arraste o ponteiro azul no relógio ou a barra na régua e veja as medidas mudarem ao vivo.',
+      'medidas.c1': 'Desafio 1: Ajuste o relógio para marcar exatamente 03:30.',
+      'medidas.c2': 'Desafio 2: O relógio começa em 02:15. Avance 45 minutos para chegar em 03:00.',
+      'medidas.c3': 'Desafio 3: Na régua, ajuste a fita para medir exatamente {target} cm (75 mm).',
+      'medidas.success1': 'Perfeito! 03:30 — o ponteiro dos minutos está no 6 (meia hora)!',
+      'medidas.success2': 'Muito bem! 02:15 + 45 min = 03:00 em ponto!',
+      'medidas.success3': 'Excelente! {target} cm equivalem exatamente a 75 mm!',
+      'medidas.tabClock': 'Relógio',
+      'medidas.tabRuler': 'Régua (cm / mm)',
+      'medidas.clockTip': 'Arraste sobre o mostrador do relógio ou use os botões abaixo.',
+      'medidas.rulerTip': 'Arraste a ponta da fita na régua ou use o controle deslizante.',
+      'medidas.clockSub': '{h} hora(s) e {m} minuto(s)',
+      'medidas.rulerReadout': '{cm} cm  =  {mm} mm',
+      'medidas.rulerSub': 'Cada 1 cm tem exatamente 10 mm',
+      'medidas.lengthLabel': 'Comprimento (mm)',
+      'medidas.hintClock': 'O relógio marca {cur}. Ajuste os ponteiros para chegar em {target}.',
+      'medidas.hintRulerLess': 'A fita mede {cm} cm ({mm} mm). Estique mais {diff} mm para chegar em 75 mm.',
+      'medidas.hintRulerMore': 'A fita mede {cm} cm ({mm} mm). Diminua {diff} mm para chegar em 75 mm.'
     },
 
     en: {
@@ -675,7 +697,29 @@
       'geo.hint2Area': 'Current Area: {area}, Perimeter: {perim}. First adjust to Area = 4.',
       'geo.hint2Perim': 'Area is 4, but Perimeter is {perim}. Stretch the shape (e.g. 1×4 or L-shape) to reach Perimeter 10!',
       'geo.hint3Left': 'Keep the left half as given and paint its reflection on the right half.',
-      'geo.hint3Sym': 'Almost there! Check each row: the right square should be the same distance from the axis.'
+      'geo.hint3Sym': 'Almost there! Check each row: the right square should be the same distance from the axis.',
+
+      // Module 9: Clock & Ruler
+      'medidas.title': 'Clock & Ruler',
+      'medidas.subtitle': 'Drag the clock hands and measure lengths in centimeters and millimeters.',
+      'medidas.freeInstruction': 'Drag on the clock face or drag the ribbon on the ruler to watch the readings update live.',
+      'medidas.c1': 'Challenge 1: Set the clock to show exactly 03:30.',
+      'medidas.c2': 'Challenge 2: The clock starts at 02:15. Advance 45 minutes to reach 03:00.',
+      'medidas.c3': 'Challenge 3: On the ruler, stretch the ribbon to measure exactly {target} cm (75 mm).',
+      'medidas.success1': 'Perfect! 03:30 — the minute hand points to 6 (half past)!',
+      'medidas.success2': 'Well done! 02:15 + 45 min = 03:00 on the dot!',
+      'medidas.success3': 'Excellent! {target} cm equals exactly 75 mm!',
+      'medidas.tabClock': 'Clock',
+      'medidas.tabRuler': 'Ruler (cm / mm)',
+      'medidas.clockTip': 'Drag on the clock face or use the buttons below.',
+      'medidas.rulerTip': 'Drag the tip of the ribbon on the ruler or use the slider.',
+      'medidas.clockSub': '{h} hour(s) and {m} minute(s)',
+      'medidas.rulerReadout': '{cm} cm  =  {mm} mm',
+      'medidas.rulerSub': 'Every 1 cm has exactly 10 mm',
+      'medidas.lengthLabel': 'Length (mm)',
+      'medidas.hintClock': 'The clock shows {cur}. Adjust the hands to reach {target}.',
+      'medidas.hintRulerLess': 'The ribbon measures {cm} cm ({mm} mm). Stretch {diff} mm more to reach 75 mm.',
+      'medidas.hintRulerMore': 'The ribbon measures {cm} cm ({mm} mm). Shorten by {diff} mm to reach 75 mm.'
     }
   };
 
