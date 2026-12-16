@@ -318,7 +318,30 @@
       'padroes.rightHeavy': 'O lado direito está mais pesado ({r} > {l}). Diminua [?].',
       'padroes.seqHintLow': '{val} ainda é menor que o próximo termo. Observe quanto aumenta a cada passo (+{step}).',
       'padroes.seqHintHigh': '{val} passou do próximo termo. Observe quanto aumenta a cada passo (+{step}).',
-      'padroes.seqRight': 'Isso mesmo! {prev} + {step} = {ans}!'
+      'padroes.seqRight': 'Isso mesmo! {prev} + {step} = {ans}!',
+
+      // Módulo 8: Área, Perímetro e Simetria
+      'geo.title': 'Área, Perímetro e Simetria',
+      'geo.subtitle': 'Pinte quadradinhos na malha para medir área, contorno e reflexos no espelho.',
+      'geo.freeInstruction': 'Toque nos quadradinhos para desenhar figuras. Ative o Modo Espelho para criar formas simétricas.',
+      'geo.c1': 'Desafio 1: Pinte uma figura na malha com Área = 6 quadradinhos.',
+      'geo.c2': 'Desafio 2: Pinte uma figura com Área = 4 e Perímetro = 10 (dica: um quadrado 2×2 tem perímetro 8!).',
+      'geo.c3': 'Desafio 3: Complete o lado direito da linha tracejada para deixar a figura perfeitamente simétrica.',
+      'geo.success1': 'Muito bem! Sua figura tem Área = 6 quadradinhos (e Perímetro = {p})!',
+      'geo.success2': 'Excelente! Mesma área 4, mas com contorno maior: Perímetro = 10!',
+      'geo.success3': 'Perfeito! Os dois lados são exatamente o reflexo um do outro no espelho!',
+      'geo.readout': 'Área: {area} u²  |  Perímetro: {perim} u',
+      'geo.symYes': 'Figura simétrica no eixo central!',
+      'geo.symNo': 'Sem simetria no eixo central',
+      'geo.symEmpty': 'Toque nos quadradinhos para pintar',
+      'geo.mirrorOn': 'Espelho: LIGADO',
+      'geo.mirrorOff': 'Espelho: DESLIGADO',
+      'geo.hint1Less': 'Área atual: {area}. Pinte mais {diff} quadradinho(s) para chegar em 6.',
+      'geo.hint1More': 'Área atual: {area}. Despinte {diff} quadradinho(s) para ficar com 6.',
+      'geo.hint2Area': 'Área atual: {area}, Perímetro: {perim}. Primeiro ajuste para ter Área = 4.',
+      'geo.hint2Perim': 'Área está em 4, mas Perímetro está em {perim}. Estique a forma (ex: 1×4 ou em L) para chegar em Perímetro 10!',
+      'geo.hint3Left': 'Mantenha o lado esquerdo fixo e pinte o reflexo no lado direito.',
+      'geo.hint3Sym': 'Quase lá! Compare cada linha: o quadradinho da direita deve estar à mesma distância do eixo.'
     },
 
     en: {
@@ -629,7 +652,30 @@
       'padroes.rightHeavy': 'The right side is heavier ({r} > {l}). Decrease [?].',
       'padroes.seqHintLow': '{val} is smaller than the next term. Notice how much it grows each step (+{step}).',
       'padroes.seqHintHigh': '{val} is larger than the next term. Notice how much it grows each step (+{step}).',
-      'padroes.seqRight': 'That is right! {prev} + {step} = {ans}!'
+      'padroes.seqRight': 'That is right! {prev} + {step} = {ans}!',
+
+      // Module 8: Area, Perimeter & Symmetry
+      'geo.title': 'Area, Perimeter & Symmetry',
+      'geo.subtitle': 'Paint grid squares to measure area, perimeter, and mirror reflections.',
+      'geo.freeInstruction': 'Tap squares to draw shapes. Turn on Mirror Mode to draw symmetric figures.',
+      'geo.c1': 'Challenge 1: Paint a shape on the grid with Area = 6 squares.',
+      'geo.c2': 'Challenge 2: Paint a shape with Area = 4 and Perimeter = 10 (hint: a 2×2 square has perimeter 8!).',
+      'geo.c3': 'Challenge 3: Complete the right side of the dashed line to make the figure perfectly symmetric.',
+      'geo.success1': 'Well done! Your shape has Area = 6 squares (and Perimeter = {p})!',
+      'geo.success2': 'Excellent! Same area 4, but a longer boundary: Perimeter = 10!',
+      'geo.success3': 'Perfect! Both sides are exact mirror reflections of each other!',
+      'geo.readout': 'Area: {area} u²  |  Perimeter: {perim} u',
+      'geo.symYes': 'Symmetric across the center axis!',
+      'geo.symNo': 'Not symmetric across the center axis',
+      'geo.symEmpty': 'Tap squares to paint',
+      'geo.mirrorOn': 'Mirror: ON',
+      'geo.mirrorOff': 'Mirror: OFF',
+      'geo.hint1Less': 'Current Area: {area}. Paint {diff} more square(s) to reach 6.',
+      'geo.hint1More': 'Current Area: {area}. Unpaint {diff} square(s) to make 6.',
+      'geo.hint2Area': 'Current Area: {area}, Perimeter: {perim}. First adjust to Area = 4.',
+      'geo.hint2Perim': 'Area is 4, but Perimeter is {perim}. Stretch the shape (e.g. 1×4 or L-shape) to reach Perimeter 10!',
+      'geo.hint3Left': 'Keep the left half as given and paint its reflection on the right half.',
+      'geo.hint3Sym': 'Almost there! Check each row: the right square should be the same distance from the axis.'
     }
   };
 
