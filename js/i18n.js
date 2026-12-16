@@ -106,7 +106,33 @@
       'ui.confirmCancel': 'Cancelar',
       'ui.clear': 'Limpar',
       'ui.reset': 'Reiniciar',
-      'ui.check': 'Verificar'
+      'ui.check': 'Verificar',
+
+      // Módulo 1: Quadro de 10
+      'dezena.title': 'Quadro de 10',
+      'dezena.subtitle': 'Toque nos quadrados para montar até 20 e descobrir os amigos do 10.',
+      'dezena.freeInstruction': 'Toque nas casas para colocar ou tirar fichas azuis e âmbar e veja a soma mudar.',
+      'dezena.c1': 'Desafio 1: Já existem 6 fichas azuis. Complete o 1º quadro com fichas âmbar para formar 10.',
+      'dezena.c2': 'Desafio 2: Monte o número 14 preenchendo o 1º quadro (10) e colocando 4 fichas no 2º quadro.',
+      'dezena.c3': 'Desafio 3: Começando com 8 fichas azuis, adicione 5 fichas âmbar para ver 8 + 5 = 13.',
+      'dezena.frame1': '1º Quadro (Dezena)',
+      'dezena.frame2': '2º Quadro (Unidades extras)',
+      'dezena.colorBlue': 'Ficha Azul',
+      'dezena.colorAmber': 'Ficha Âmbar',
+      'dezena.addOne': '+1 ficha',
+      'dezena.fillTen': 'Completar 10',
+      'dezena.totalLabel': 'Total: {total}',
+      'dezena.toMake10': 'Faltam {n} para formar 10',
+      'dezena.exact10': '1 dezena completa!',
+      'dezena.over10': '10 + {extra} = {total}',
+      'dezena.cellAria': 'Quadro {frame}, casa {pos}',
+      'dezena.hintNeedMore': 'Você tem {current}. Coloque mais {diff} ficha(s) para chegar a {target}.',
+      'dezena.hintTooMany': 'Você tem {current}. Retire {diff} ficha(s) para ficar com {target}.',
+      'dezena.hintUseAmber': 'Mantenha as {blue} fichas azuis e use fichas âmbar para completar.',
+      'dezena.hintFillFirst': 'Preencha primeiro todas as 10 casas do 1º quadro e coloque {extra} no 2º.',
+      'dezena.success1': 'Perfeito! 6 + 4 = 10 — você encontrou o amigo do 6 para formar 10!',
+      'dezena.success2': 'Excelente! 10 + 4 = 14 — uma dezena cheia e 4 unidades!',
+      'dezena.success3': 'Incrível! 8 + 5 = 10 + 3 = 13!'
     },
 
     en: {
@@ -205,7 +231,33 @@
       'ui.confirmCancel': 'Cancel',
       'ui.clear': 'Clear',
       'ui.reset': 'Reset',
-      'ui.check': 'Check'
+      'ui.check': 'Check',
+
+      // Module 1: Ten-Frames
+      'dezena.title': 'Ten-Frames',
+      'dezena.subtitle': 'Tap cells to build numbers up to 20 and discover friends of 10.',
+      'dezena.freeInstruction': 'Tap cells to add or remove blue and amber counters and watch the sum update.',
+      'dezena.c1': 'Challenge 1: There are 6 blue counters. Fill the 1st frame with amber counters to make 10.',
+      'dezena.c2': 'Challenge 2: Build 14 by filling the 1st frame (10) and placing 4 counters in the 2nd frame.',
+      'dezena.c3': 'Challenge 3: Starting with 8 blue counters, add 5 amber counters to see 8 + 5 = 13.',
+      'dezena.frame1': '1st Frame (One Ten)',
+      'dezena.frame2': '2nd Frame (Extra Ones)',
+      'dezena.colorBlue': 'Blue Counter',
+      'dezena.colorAmber': 'Amber Counter',
+      'dezena.addOne': '+1 counter',
+      'dezena.fillTen': 'Make 10',
+      'dezena.totalLabel': 'Total: {total}',
+      'dezena.toMake10': '{n} more to make 10',
+      'dezena.exact10': '1 full ten!',
+      'dezena.over10': '10 + {extra} = {total}',
+      'dezena.cellAria': 'Frame {frame}, slot {pos}',
+      'dezena.hintNeedMore': 'You have {current}. Add {diff} more counter(s) to reach {target}.',
+      'dezena.hintTooMany': 'You have {current}. Remove {diff} counter(s) to get {target}.',
+      'dezena.hintUseAmber': 'Keep the {blue} blue counters and use amber counters to complete it.',
+      'dezena.hintFillFirst': 'Fill all 10 slots in the 1st frame first, then put {extra} in the 2nd.',
+      'dezena.success1': 'Spot on! 6 + 4 = 10 — you found the friend of 6 to make 10!',
+      'dezena.success2': 'Awesome! 10 + 4 = 14 — one full ten and 4 ones!',
+      'dezena.success3': 'Great work! 8 + 5 = 10 + 3 = 13!'
     }
   };
 

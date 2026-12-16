@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matben — Quadro de 10</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234338CA'/%3E%3Crect x='5' y='8' width='22' height='16' rx='3' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='10.5' cy='13.5' r='2.5' fill='%23fff'/%3E%3Ccircle cx='16' cy='13.5' r='2.5' fill='%23fff'/%3E%3Ccircle cx='21.5' cy='13.5' r='2.5' fill='%23FDE68A'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .tenframes-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    @media (min-width: 768px) {
+      .tenframes-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .frame-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .frame-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-3);
+      gap: var(--space-2);
+    }
+
+    .frame-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .frame-count {
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--color-indigo-soft);
+      color: var(--color-indigo-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ten-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px;
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    .ten-cell {
+      aspect-ratio: 1 / 1;
+      min-height: 48px;
+      min-width: 44px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-strong);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+      touch-action: manipulation;
+    }
+
+    .ten-cell:hover {
+      border-color: var(--color-indigo);
+      background: var(--color-indigo-soft);
+    }
+
+    .ten-cell:active {
+      transform: scale(0.94);
+    }
+
+    .counter-dot {
+      width: 68%;
+      height: 68%;
+      border-radius: 50%;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18), var(--shadow-sm);
+      transition: transform var(--transition-fast);
+    }
+
+    .counter-dot.is-blue {
+      background: radial-gradient(circle at 35% 30%, #60A5FA, #2563EB);
+      border: 2px solid #1D4ED8;
+    }
+
+    .counter-dot.is-amber {
+      background: radial-gradient(circle at 35% 30%, #FBBF24, #D97706);
+      border: 2px solid #92400E;
+    }
+
+    .color-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .swatch.is-blue {
+      background: #2563EB;
+      border: 2px solid #1D4ED8;
+    }
+
+    .swatch.is-amber {
+      background: #D97706;
+      border: 2px solid #92400E;
+    }
+
+    .btn-color.is-selected {
+      background: var(--color-indigo-soft);
+      border-color: var(--color-indigo);
+      color: var(--color-indigo-text);
+      box-shadow: 0 0 0 2px var(--color-indigo-border);
+    }
+
+    .readout-sub {
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="module-header"></div>
+    <div id="challenge-container"></div>
+
+    <div class="math-readout module-readout-stack" aria-live="polite">
+      <div id="dezena-equation">0</div>
+      <div id="dezena-subreadout" class="readout-sub"></div>
+    </div>
+
+    <section class="tenframes-layout" aria-label="Ten-Frames">
+      <div class="frame-box">
+        <div class="frame-header">
+          <h2 class="frame-title" data-i18n="dezena.frame1">1º Quadro (Dezena)</h2>
+          <span id="frame1-count" class="frame-count">0 / 10</span>
+        </div>
+        <div id="frame-1" class="ten-grid"></div>
+      </div>
+
+      <div class="frame-box">
+        <div class="frame-header">
+          <h2 class="frame-title" data-i18n="dezena.frame2">2º Quadro (Unidades extras)</h2>
+          <span id="frame2-count" class="frame-count">0 / 10</span>
+        </div>
+        <div id="frame-2" class="ten-grid"></div>
+      </div>
+    </section>
+
+    <section class="workspace-card">
+      <div class="controls-row">
+        <button id="btn-color-blue" type="button" class="btn btn-secondary btn-color is-selected" aria-pressed="true">
+          <span class="color-pill"><span class="swatch is-blue" aria-hidden="true"></span><span data-i18n="dezena.colorBlue">Ficha Azul</span></span>
+        </button>
+        <button id="btn-color-amber" type="button" class="btn btn-secondary btn-color" aria-pressed="false">
+          <span class="color-pill"><span class="swatch is-amber" aria-hidden="true"></span><span data-i18n="dezena.colorAmber">Ficha Âmbar</span></span>
+        </button>
+        <button id="btn-add-one" type="button" class="btn btn-primary" data-i18n="dezena.addOne">+1 ficha</button>
+        <button id="btn-fill-ten" type="button" class="btn btn-secondary" data-i18n="dezena.fillTen">Completar 10</button>
+        <button id="btn-clear" type="button" class="btn btn-ghost" data-i18n="ui.clear">Limpar</button>
+      </div>
+    </section>
+
+    <footer class="portal-footer" data-i18n="portal.footer">
+      Matben — Laboratório Visual de Matemática (Ensino Fundamental 1 e 2 • 100% offline)
+    </footer>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/ui-helpers.js"></script>
+  <script src="../js/mod-dezena.js"></script>
+</body>
+</html>
