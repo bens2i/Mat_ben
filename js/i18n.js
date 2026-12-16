@@ -175,7 +175,36 @@
       'base10.hintRemoveMore': 'Você está em {total}. Falta retirar {diff} para chegar em {target}.',
       'base10.ariaFlat': 'Placa de 100. Clique para desagrupar em 10 barras.',
       'base10.ariaRod': 'Barra de 10. Clique para desagrupar em 10 cubinhos.',
-      'base10.ariaCube': 'Cubinho de 1. Clique para remover.'
+      'base10.ariaCube': 'Cubinho de 1. Clique para remover.',
+
+      // Módulo 3: Retângulo de Multiplicação
+      'mult.title': 'Retângulo de Multiplicação',
+      'mult.subtitle': 'Monte grades e corte áreas para visualizar a tabuada.',
+      'mult.freeInstruction': 'Ajuste linhas e colunas ou clique em "Cortar Retângulo" para dividir a conta em duas partes.',
+      'mult.c1': 'Desafio 1: Monte um retângulo de 4 linhas por 6 colunas para enxergar 4 × 6.',
+      'mult.c2': 'Desafio 2: Monte 6 × 7, ative "Cortar Retângulo" e divida em (6 × 5) + (6 × 2).',
+      'mult.c3': 'Desafio 3: Monte um retângulo com área 36 sem usar o quadrado 6 × 6 (ex: 4 × 9 ou 9 × 4).',
+      'mult.success1': 'Muito bem! 4 linhas de 6 quadradinhos formam exatamente 24!',
+      'mult.success2': 'Incrível! 6 × 7 = (6 × 5) + (6 × 2) = 30 + 12 = 42. Fica muito mais fácil calcular assim!',
+      'mult.success3': 'Excelente! Você descobriu outra forma de montar a área 36!',
+      'mult.hint1': 'Seu retângulo está em {rows} × {cols} (área {area}). Ajuste para 4 linhas e 6 colunas.',
+      'mult.hint2Dims': 'Primeiro ajuste o retângulo para 6 × 7 (agora está {rows} × {cols}).',
+      'mult.hint2Split': 'Agora clique em "Cortar Retângulo" para dividir o 7 em 5 + 2.',
+      'mult.hint2Pos': 'Corte atual: {a} + {b}. Mova o corte para dividir em 5 + 2!',
+      'mult.hint3Same': '6 × 6 dá 36, mas tente outro formato! Diminua as linhas e aumente as colunas.',
+      'mult.hint3Less': 'Área atual: {area} ({rows} × {cols}). Faltam {diff} quadradinhos para chegar em 36.',
+      'mult.hint3More': 'Área atual: {area} ({rows} × {cols}). Passou {diff} de 36.',
+      'mult.hintNeed2Cols': 'Aumente para pelo menos 2 colunas para poder cortar o retângulo.',
+      'mult.stageTip': 'Toque em qualquer quadradinho ou arraste a alça azul para ajustar o retângulo.',
+      'mult.rowsLabel': 'Linhas (altura)',
+      'mult.colsLabel': 'Colunas (largura)',
+      'mult.splitBtn': 'Cortar Retângulo',
+      'mult.joinBtn': 'Juntar Retângulo',
+      'mult.rotateBtn': 'Girar',
+      'mult.splitPos': 'Posição do corte',
+      'mult.subNormal': '{rows} linha(s) com {cols} quadradinho(s) em cada',
+      'mult.subSplit': 'Propriedade distributiva: dividimos {cols} colunas em {a} + {b}',
+      'mult.gridAria': 'Retângulo de {rows} linhas por {cols} colunas, área {total}'
     },
 
     en: {
@@ -343,7 +372,36 @@
       'base10.hintRemoveMore': 'You are at {total}. Remove {diff} to reach {target}.',
       'base10.ariaFlat': '100 flat. Tap to ungroup into 10 rods.',
       'base10.ariaRod': '10 rod. Tap to ungroup into 10 cubes.',
-      'base10.ariaCube': '1 cube. Tap to remove.'
+      'base10.ariaCube': '1 cube. Tap to remove.',
+
+      // Module 3: Multiplication Area
+      'mult.title': 'Multiplication Area',
+      'mult.subtitle': 'Build grids and split areas to visualize times tables.',
+      'mult.freeInstruction': 'Adjust rows and columns or click "Split Rectangle" to break the product into two parts.',
+      'mult.c1': 'Challenge 1: Build a rectangle of 4 rows by 6 columns to see 4 × 6.',
+      'mult.c2': 'Challenge 2: Build 6 × 7, turn on "Split Rectangle", and split it into (6 × 5) + (6 × 2).',
+      'mult.c3': 'Challenge 3: Build a rectangle with area 36 without using the 6 × 6 square (e.g. 4 × 9 or 9 × 4).',
+      'mult.success1': 'Well done! 4 rows of 6 squares make exactly 24!',
+      'mult.success2': 'Awesome! 6 × 7 = (6 × 5) + (6 × 2) = 30 + 12 = 42. Much easier to compute!',
+      'mult.success3': 'Excellent! You found another rectangle with area 36!',
+      'mult.hint1': 'Your rectangle is {rows} × {cols} (area {area}). Adjust to 4 rows and 6 columns.',
+      'mult.hint2Dims': 'First set the rectangle to 6 × 7 (currently {rows} × {cols}).',
+      'mult.hint2Split': 'Now click "Split Rectangle" to break 7 into 5 + 2.',
+      'mult.hint2Pos': 'Current split: {a} + {b}. Move the split to make 5 + 2!',
+      'mult.hint3Same': '6 × 6 makes 36, but try a different shape! Decrease rows and increase columns.',
+      'mult.hint3Less': 'Current area: {area} ({rows} × {cols}). Need {diff} more squares to reach 36.',
+      'mult.hint3More': 'Current area: {area} ({rows} × {cols}). {diff} over 36.',
+      'mult.hintNeed2Cols': 'Increase to at least 2 columns to split the rectangle.',
+      'mult.stageTip': 'Tap any square or drag the blue handle to resize the rectangle.',
+      'mult.rowsLabel': 'Rows (height)',
+      'mult.colsLabel': 'Columns (width)',
+      'mult.splitBtn': 'Split Rectangle',
+      'mult.joinBtn': 'Join Rectangle',
+      'mult.rotateBtn': 'Rotate',
+      'mult.splitPos': 'Split position',
+      'mult.subNormal': '{rows} row(s) with {cols} square(s) in each',
+      'mult.subSplit': 'Distributive property: splitting {cols} columns into {a} + {b}',
+      'mult.gridAria': 'Rectangle of {rows} rows by {cols} columns, area {total}'
     }
   };
 
