@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Blocos Base 10 — Laboratório Visual de Matemática</title>
+  <title>Matben — Blocos Base 10</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Crect x='5' y='5' width='9' height='9' rx='2' fill='%23fff'/%3E%3Crect x='18' y='5' width='9' height='9' rx='2' fill='%23fff' fill-opacity='.65'/%3E%3Crect x='5' y='18' width='9' height='9' rx='2' fill='%23fff' fill-opacity='.65'/%3E%3Ccircle cx='22.5' cy='22.5' r='4.5' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../css/style.css">
   <style>
@@ -338,26 +338,26 @@
 
       <div class="place-value-table" aria-label="Quadro de valor posicional">
         <div class="pv-cell is-c">
-          <span class="pv-label">Centenas</span>
+          <span class="pv-label" data-i18n="base10.hundreds">Centenas</span>
           <span id="pv-c" class="pv-digit">0</span>
         </div>
         <div class="pv-cell is-d">
-          <span class="pv-label">Dezenas</span>
+          <span class="pv-label" data-i18n="base10.tens">Dezenas</span>
           <span id="pv-d" class="pv-digit">0</span>
         </div>
         <div class="pv-cell is-u">
-          <span class="pv-label">Unidades</span>
+          <span class="pv-label" data-i18n="base10.units">Unidades</span>
           <span id="pv-u" class="pv-digit">0</span>
         </div>
       </div>
     </section>
 
     <!-- Mesa interativa com 3 colunas -->
-    <main class="base10-board" aria-label="Mesa de Blocos Base 10">
+    <main class="base10-board">
       <!-- Centenas -->
-      <section class="b10-col" data-place="hundreds" id="col-hundreds" aria-label="Coluna das Centenas">
+      <section class="b10-col" data-place="hundreds" id="col-hundreds">
         <div class="b10-col-header">
-          <h2 class="b10-col-title"><span class="b10-dot"></span>Placas (100)</h2>
+          <h2 class="b10-col-title"><span class="b10-dot"></span><span data-i18n="base10.flats">Placas (100)</span></h2>
           <span id="val-hundreds" class="b10-col-value">0</span>
         </div>
         <div class="b10-controls">
@@ -366,14 +366,14 @@
         </div>
         <div id="tray-hundreds" class="b10-tray" aria-live="polite"></div>
         <div class="b10-action-row">
-          <button id="btn-ungroup-100" type="button" class="btn btn-ghost">Desagrupar 1 → 10 D</button>
+          <button id="btn-ungroup-100" type="button" class="btn btn-ghost" data-i18n="base10.ungroup100">Desagrupar 1 → 10 D</button>
         </div>
       </section>
 
       <!-- Dezenas -->
-      <section class="b10-col" data-place="tens" id="col-tens" aria-label="Coluna das Dezenas">
+      <section class="b10-col" data-place="tens" id="col-tens">
         <div class="b10-col-header">
-          <h2 class="b10-col-title"><span class="b10-dot"></span>Barras (10)</h2>
+          <h2 class="b10-col-title"><span class="b10-dot"></span><span data-i18n="base10.rods">Barras (10)</span></h2>
           <span id="val-tens" class="b10-col-value">0</span>
         </div>
         <div class="b10-controls">
@@ -382,15 +382,15 @@
         </div>
         <div id="tray-tens" class="b10-tray" aria-live="polite"></div>
         <div class="b10-action-row">
-          <button id="btn-ungroup-10" type="button" class="btn btn-ghost">Desagrupar 1 → 10 U</button>
-          <button id="btn-group-10" type="button" class="btn btn-ghost" hidden>Juntar 10 D → 1 C</button>
+          <button id="btn-ungroup-10" type="button" class="btn btn-ghost" data-i18n="base10.ungroup10">Desagrupar 1 → 10 U</button>
+          <button id="btn-group-10" type="button" class="btn btn-ghost" data-i18n="base10.group10" hidden>Juntar 10 D → 1 C</button>
         </div>
       </section>
 
       <!-- Unidades -->
-      <section class="b10-col" data-place="units" id="col-units" aria-label="Coluna das Unidades">
+      <section class="b10-col" data-place="units" id="col-units">
         <div class="b10-col-header">
-          <h2 class="b10-col-title"><span class="b10-dot"></span>Cubinhos (1)</h2>
+          <h2 class="b10-col-title"><span class="b10-dot"></span><span data-i18n="base10.cubes">Cubinhos (1)</span></h2>
           <span id="val-units" class="b10-col-value">0</span>
         </div>
         <div class="b10-controls">
@@ -399,21 +399,25 @@
         </div>
         <div id="tray-units" class="b10-tray" aria-live="polite"></div>
         <div class="b10-action-row">
-          <button id="btn-group-1" type="button" class="btn btn-ghost" hidden>Juntar 10 U → 1 D</button>
+          <button id="btn-group-1" type="button" class="btn btn-ghost" data-i18n="base10.group1" hidden>Juntar 10 U → 1 D</button>
         </div>
       </section>
     </main>
 
     <!-- Barra inferior -->
-    <footer class="b10-footer-tools">
-      <p class="b10-drag-tip">Dica: toque ou arraste uma barra (10) para os cubinhos para desagrupar.</p>
-      <button id="btn-reset-board" type="button" class="btn btn-secondary">Reiniciar mesa</button>
+    <div class="b10-footer-tools">
+      <p class="b10-drag-tip" data-i18n="base10.dragTip">Dica: toque ou arraste uma barra (10) para os cubinhos para desagrupar.</p>
+      <button id="btn-reset-board" type="button" class="btn btn-secondary" data-i18n="base10.resetBoard">Reiniciar mesa</button>
+    </div>
+
+    <footer class="portal-footer" data-i18n="portal.footer">
+      Matben — Laboratório Visual de Matemática (Ensino Fundamental 1 e 2 • 100% offline)
     </footer>
   </div>
 
   <script src="../js/storage.js"></script>
+  <script src="../js/i18n.js"></script>
   <script src="../js/ui-helpers.js"></script>
   <script src="../js/mod-base10.js"></script>
-  <script data-goatcounter="https://bens2i.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
