@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matben — Gráficos e Roleta</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Crect x='6' y='17' width='5' height='9' rx='1' fill='%23fff'/%3E%3Crect x='13.5' y='11' width='5' height='15' rx='1' fill='%23FDE68A'/%3E%3Crect x='21' y='6' width='5' height='20' rx='1' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+
+    .sub-tab-btn {
+      min-height: 44px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sub-tab-btn.is-active {
+      background: var(--color-blue);
+      border-color: var(--color-blue);
+      color: #FFFFFF;
+    }
+
+    .panel-section[hidden] {
+      display: none;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+      align-items: end;
+    }
+
+    @media (min-width: 768px) {
+      .chart-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .bar-col {
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .bar-stack {
+      width: 100%;
+      height: 190px;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 3px;
+      padding: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .bar-block {
+      width: 78%;
+      height: 15px;
+      border-radius: 4px;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    .bar-val {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .bar-name {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .bar-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .spinner-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .spinner-layout {
+        grid-template-columns: 280px 1fr;
+      }
+    }
+
+    .spinner-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .spinner-svg {
+      width: 240px;
+      height: 240px;
+    }
+
+    .spinner-wheel {
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 120px 120px;
+    }
+
+    .prob-table {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .prob-row {
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .prob-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .prob-bar-track {
+      height: 14px;
+      border-radius: var(--radius-pill);
+      background: #FEF3C7;
+      border: 1px solid #FDE68A;
+      overflow: hidden;
+    }
+
+    .prob-bar-fill {
+      height: 100%;
+      background: #2563EB;
+      transition: width 220ms ease;
+    }
+
+    .sector-btn.is-active {
+      background: var(--color-blue);
+      border-color: var(--color-blue);
+      color: #FFFFFF;
+    }
+
+    .readout-sub {
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="module-header"></div>
+    <div id="challenge-container"></div>
+
+    <div class="math-readout module-readout-stack" aria-live="polite">
+      <div id="graf-eq-main">Total: 0</div>
+      <div id="graf-eq-sub" class="readout-sub"></div>
+    </div>
+
+    <div class="sub-tabs" role="tablist">
+      <button id="tab-chart" type="button" class="sub-tab-btn is-active" role="tab" aria-selected="true" data-i18n="graf.tabChart">Gráfico de Barras</button>
+      <button id="tab-spinner" type="button" class="sub-tab-btn" role="tab" aria-selected="false" data-i18n="graf.tabSpinner">Roleta de Chance</button>
+    </div>
+
+    <!-- Aba 1: Gráfico de Barras -->
+    <section id="panel-chart" class="workspace-card panel-section">
+      <div id="chart-grid" class="chart-grid"></div>
+      <div class="controls-row" style="margin-top: var(--space-4);">
+        <button id="btn-clear-chart" type="button" class="btn btn-secondary" data-i18n="ui.clear">Limpar</button>
+      </div>
+    </section>
+
+    <!-- Aba 2: Roleta de Chance -->
+    <section id="panel-spinner" class="workspace-card panel-section" hidden>
+      <div class="spinner-layout">
+        <div class="spinner-wrap">
+          <svg id="spinner-svg" class="spinner-svg" viewBox="0 0 240 240" role="img" aria-label="Probability spinner"></svg>
+          <div class="controls-row">
+            <button id="btn-spin-1" type="button" class="btn btn-primary" data-i18n="graf.spin1">Girar 1×</button>
+            <button id="btn-spin-10" type="button" class="btn btn-success" data-i18n="graf.spin10">Girar 10×</button>
+          </div>
+        </div>
+
+        <div class="prob-table">
+          <div>
+            <strong style="display:block; margin-bottom: 8px;" data-i18n="graf.sectorsLabel">Fatias Azuis (de 4):</strong>
+            <div class="controls-row" style="justify-content: flex-start;">
+              <button type="button" class="btn btn-secondary sector-btn" data-blue-slices="1">1/4 (25%)</button>
+              <button type="button" class="btn btn-secondary sector-btn is-active" data-blue-slices="2">2/4 (50%)</button>
+              <button type="button" class="btn btn-secondary sector-btn" data-blue-slices="3">3/4 (75%)</button>
+            </div>
+          </div>
+
+          <div class="prob-row">
+            <div class="prob-row-top">
+              <span data-i18n="graf.expected">Chance esperada</span>
+              <span id="prob-exp-text">50% / 50%</span>
+            </div>
+            <div class="prob-bar-track">
+              <div id="prob-exp-fill" class="prob-bar-fill" style="width: 50%;"></div>
+            </div>
+          </div>
+
+          <div class="prob-row">
+            <div class="prob-row-top">
+              <span id="prob-obs-label">Frequência real (0 giros)</span>
+              <span id="prob-obs-text">0% / 0%</span>
+            </div>
+            <div class="prob-bar-track">
+              <div id="prob-obs-fill" class="prob-bar-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div>
+            <button id="btn-reset-spins" type="button" class="btn btn-ghost" data-i18n="graf.resetSpins">Zerar giros</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="portal-footer" data-i18n="portal.footer">
+      Matben — Laboratório Visual de Matemática (Ensino Fundamental 1 e 2 • 100% offline)
+    </footer>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/ui-helpers.js"></script>
+  <script src="../js/mod-graficos.js"></script>
+</body>
+</html>
