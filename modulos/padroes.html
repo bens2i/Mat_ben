@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matben — Padrões e Igualdade</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23BE123C'/%3E%3Ccircle cx='9' cy='16' r='3.5' fill='%23fff'/%3E%3Crect x='14.5' y='12.5' width='7' height='7' rx='1.5' fill='%23FDE68A'/%3E%3Ccircle cx='25.5' cy='16' r='2.5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+
+    .sub-tab-btn {
+      min-height: 44px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sub-tab-btn.is-active {
+      background: var(--color-rose);
+      border-color: var(--color-rose);
+      color: #FFFFFF;
+    }
+
+    .seq-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .seq-card {
+      min-width: 72px;
+      padding: var(--space-3) var(--space-2);
+      border-radius: var(--radius-md);
+      background: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seq-card.is-mystery {
+      border-style: dashed;
+      border-color: var(--color-rose);
+      background: var(--color-rose-soft);
+    }
+
+    .seq-card.is-solved {
+      border-color: var(--color-green);
+      background: var(--color-green-soft);
+    }
+
+    .seq-bar {
+      width: 28px;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(180deg, #FB7185, #BE123C);
+      transition: height var(--transition-fast);
+    }
+
+    .seq-num {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-2);
+    }
+
+    .opt-btn {
+      min-width: 64px;
+      min-height: 48px;
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+    }
+
+    .scale-svg-wrap {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto var(--space-4);
+    }
+
+    .scale-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .scale-beam-group {
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 260px 105px;
+    }
+
+    .mystery-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: var(--space-3);
+    }
+
+    .mystery-btn {
+      min-width: 48px;
+      min-height: 48px;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+    }
+
+    .mystery-btn.is-active {
+      background: var(--color-rose);
+      border-color: var(--color-rose);
+      color: #FFFFFF;
+    }
+
+    .readout-sub {
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .panel-section[hidden] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="module-header"></div>
+    <div id="challenge-container"></div>
+
+    <div class="math-readout module-readout-stack" aria-live="polite">
+      <div id="padroes-eq-main">3, 6, 9, 12, ?</div>
+      <div id="padroes-eq-sub" class="readout-sub"></div>
+    </div>
+
+    <div class="sub-tabs" role="tablist">
+      <button id="tab-seq" type="button" class="sub-tab-btn is-active" role="tab" aria-selected="true" data-i18n="padroes.tabSeq">Sequências</button>
+      <button id="tab-scale" type="button" class="sub-tab-btn" role="tab" aria-selected="false" data-i18n="padroes.tabScale">Balança de Igualdade</button>
+    </div>
+
+    <!-- Aba 1: Sequências -->
+    <section id="panel-seq" class="workspace-card panel-section">
+      <div id="seq-row" class="seq-row"></div>
+      <p class="challenge-instruction" style="text-align:center; margin: 0 auto var(--space-3);" data-i18n="padroes.chooseNext">Escolha o próximo número:</p>
+      <div id="seq-options" class="options-row"></div>
+      <div class="controls-row" style="margin-top: var(--space-4);">
+        <button id="btn-new-seq" type="button" class="btn btn-secondary" data-i18n="padroes.newSeq">Nova sequência</button>
+      </div>
+    </section>
+
+    <!-- Aba 2: Balança de Igualdade -->
+    <section id="panel-scale" class="workspace-card panel-section" hidden>
+      <div class="scale-svg-wrap">
+        <svg id="scale-svg" class="scale-svg" viewBox="0 0 520 210" role="img" aria-label="Equality balance scale"></svg>
+      </div>
+      <p class="challenge-instruction" style="text-align:center; margin: 0 auto;" data-i18n="padroes.adjustMystery">Ajuste o valor de [?]:</p>
+      <div id="mystery-buttons" class="mystery-grid"></div>
+      <div class="controls-row" style="margin-top: var(--space-4);">
+        <button id="btn-new-eq" type="button" class="btn btn-secondary" data-i18n="padroes.newEq">Nova igualdade</button>
+      </div>
+    </section>
+
+    <footer class="portal-footer" data-i18n="portal.footer">
+      Matben — Laboratório Visual de Matemática (Ensino Fundamental 1 e 2 • 100% offline)
+    </footer>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/ui-helpers.js"></script>
+  <script src="../js/mod-padroes.js"></script>
+</body>
+</html>

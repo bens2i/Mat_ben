@@ -291,7 +291,34 @@
       'decimais.hintMax': 'O limite desta reta numérica é {max}. Retire uma moeda antes de adicionar mais.',
       'decimais.hintLess': 'Você tem {cur}. Falta adicionar {diff} para chegar em {target}.',
       'decimais.hintMore': 'Você tem {cur}. Passou {diff} de {target} — toque em uma moeda da bandeja para retirar.',
-      'decimais.hintNoOne': 'O valor está certo, mas retire a moeda de {one} e use moedas menores!'
+      'decimais.hintNoOne': 'O valor está certo, mas retire a moeda de {one} e use moedas menores!',
+
+      // Módulo 7: Padrões e Igualdade
+      'padroes.title': 'Padrões e Igualdade',
+      'padroes.subtitle': 'Descubra o próximo termo de sequências e equilibre somas na balança sem letras.',
+      'padroes.freeInstruction': 'Alterne entre Sequências e Balança de Igualdade para testar padrões e somas equilibradas.',
+      'padroes.c1': 'Desafio 1: Observe o salto da sequência 3, 6, 9, 12 e escolha o próximo número.',
+      'padroes.c2': 'Desafio 2: Equilibre a balança descobrindo o número que completa 4 + 5 = 6 + [?].',
+      'padroes.c3': 'Desafio 3: Equilibre a balança descobrindo o número que completa 8 + 6 = 9 + [?].',
+      'padroes.success1': 'Perfeito! A sequência sobe de 3 em 3: 3, 6, 9, 12, 15!',
+      'padroes.success2': 'Muito bem! 4 + 5 = 9 e 6 + 3 = 9 — os dois pratos têm o mesmo peso!',
+      'padroes.success3': 'Excelente! 8 + 6 = 14 e 9 + 5 = 14 — igualdade equilibrada!',
+      'padroes.tabSeq': 'Sequências',
+      'padroes.tabScale': 'Balança de Igualdade',
+      'padroes.ruleLabel': 'Regra do padrão:',
+      'padroes.rulePlus': 'Somar +{step} a cada passo',
+      'padroes.chooseNext': 'Escolha o próximo número:',
+      'padroes.newSeq': 'Nova sequência',
+      'padroes.newEq': 'Nova igualdade',
+      'padroes.leftPan': 'Prato Esquerdo',
+      'padroes.rightPan': 'Prato Direito',
+      'padroes.adjustMystery': 'Ajuste o valor de [?]:',
+      'padroes.balanced': 'Equilibrado! Os dois lados valem {val}.',
+      'padroes.rightLight': 'O lado direito está mais leve ({r} < {l}). Aumente [?].',
+      'padroes.rightHeavy': 'O lado direito está mais pesado ({r} > {l}). Diminua [?].',
+      'padroes.seqHintLow': '{val} ainda é menor que o próximo termo. Observe quanto aumenta a cada passo (+{step}).',
+      'padroes.seqHintHigh': '{val} passou do próximo termo. Observe quanto aumenta a cada passo (+{step}).',
+      'padroes.seqRight': 'Isso mesmo! {prev} + {step} = {ans}!'
     },
 
     en: {
@@ -575,7 +602,34 @@
       'decimais.hintMax': 'This number line goes up to {max}. Remove a coin before adding more.',
       'decimais.hintLess': 'You have {cur}. Add {diff} more to reach {target}.',
       'decimais.hintMore': 'You have {cur}. That is {diff} over {target} — tap a coin on the tray to remove it.',
-      'decimais.hintNoOne': 'The total is right, but remove the {one} coin and use smaller coins!'
+      'decimais.hintNoOne': 'The total is right, but remove the {one} coin and use smaller coins!',
+
+      // Module 7: Patterns & Equality
+      'padroes.title': 'Patterns & Equality',
+      'padroes.subtitle': 'Find the next term in sequences and balance sums on a scale without letters.',
+      'padroes.freeInstruction': 'Switch between Sequences and Equality Scale to explore patterns and balanced sums.',
+      'padroes.c1': 'Challenge 1: Look at the jump in 3, 6, 9, 12 and pick the next number.',
+      'padroes.c2': 'Challenge 2: Balance the scale by finding the missing number in 4 + 5 = 6 + [?].',
+      'padroes.c3': 'Challenge 3: Balance the scale by finding the missing number in 8 + 6 = 9 + [?].',
+      'padroes.success1': 'Perfect! The sequence increases by 3 each time: 3, 6, 9, 12, 15!',
+      'padroes.success2': 'Well done! 4 + 5 = 9 and 6 + 3 = 9 — both pans have the same weight!',
+      'padroes.success3': 'Excellent! 8 + 6 = 14 and 9 + 5 = 14 — balanced equality!',
+      'padroes.tabSeq': 'Sequences',
+      'padroes.tabScale': 'Equality Scale',
+      'padroes.ruleLabel': 'Pattern rule:',
+      'padroes.rulePlus': 'Add +{step} each step',
+      'padroes.chooseNext': 'Choose the next number:',
+      'padroes.newSeq': 'New sequence',
+      'padroes.newEq': 'New equality',
+      'padroes.leftPan': 'Left Pan',
+      'padroes.rightPan': 'Right Pan',
+      'padroes.adjustMystery': 'Adjust the value of [?]:',
+      'padroes.balanced': 'Balanced! Both sides equal {val}.',
+      'padroes.rightLight': 'The right side is lighter ({r} < {l}). Increase [?].',
+      'padroes.rightHeavy': 'The right side is heavier ({r} > {l}). Decrease [?].',
+      'padroes.seqHintLow': '{val} is smaller than the next term. Notice how much it grows each step (+{step}).',
+      'padroes.seqHintHigh': '{val} is larger than the next term. Notice how much it grows each step (+{step}).',
+      'padroes.seqRight': 'That is right! {prev} + {step} = {ans}!'
     }
   };
 
