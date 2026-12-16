@@ -204,7 +204,34 @@
       'mult.splitPos': 'Posição do corte',
       'mult.subNormal': '{rows} linha(s) com {cols} quadradinho(s) em cada',
       'mult.subSplit': 'Propriedade distributiva: dividimos {cols} colunas em {a} + {b}',
-      'mult.gridAria': 'Retângulo de {rows} linhas por {cols} colunas, área {total}'
+      'mult.gridAria': 'Retângulo de {rows} linhas por {cols} colunas, área {total}',
+
+      // Módulo 4: Divisão Visual
+      'divisao.title': 'Divisão Visual',
+      'divisao.subtitle': 'Distribua itens em grupos iguais e observe o quociente e o resto.',
+      'divisao.freeInstruction': 'Escolha o total de itens e o número de grupos, depois distribua um por rodada.',
+      'divisao.c1': 'Desafio 1: Distribua 12 itens em 3 grupos iguais até não sobrar nenhum.',
+      'divisao.c2': 'Desafio 2: Distribua 14 itens em 4 grupos iguais e descubra qual é o resto.',
+      'divisao.c3': 'Desafio 3: Com 15 itens, escolha um número de grupos (2 a 6) que dê resto 0 e distribua tudo.',
+      'divisao.success1': 'Perfeito! 12 ÷ 3 = 4, resto 0 — cada grupo ficou com exatamente 4 itens!',
+      'divisao.success2': 'Muito bem! 14 ÷ 4 = 3, resto 2 — sobraram 2 itens que não completam outra rodada!',
+      'divisao.success3': 'Excelente! 15 ÷ {d} = {q}, resto 0 — divisão exata!',
+      'divisao.dividendLabel': 'Itens (dividendo)',
+      'divisao.divisorLabel': 'Grupos (divisor)',
+      'divisao.dealRound': 'Distribuir +1 em cada',
+      'divisao.dealAll': 'Distribuir tudo',
+      'divisao.collect': 'Recolher itens',
+      'divisao.poolTitle': 'Bandeja para distribuir ({n})',
+      'divisao.remainderTitle': 'Resto: {n} (não dá 1 para cada grupo)',
+      'divisao.exactPool': 'Todos distribuídos (resto 0)',
+      'divisao.groupLabel': 'Grupo {n}',
+      'divisao.eqFinal': '{div} ÷ {d} = {q}, resto {r}',
+      'divisao.eqCheck': 'Prova real: {q} × {d} + {r} = {div}',
+      'divisao.eqPartial': '{div} ÷ {d} → {q} por grupo (faltam {left} na bandeja)',
+      'divisao.hintKeepDistributing': 'Ainda dá para distribuir! Clique em "Distribuir +1 em cada" ({left} na bandeja).',
+      'divisao.hintSetTarget': 'Ajuste para {div} itens e {d} grupos e distribua tudo.',
+      'divisao.hintSet15': 'Ajuste para 15 itens e escolha um número de grupos que divida 15 sem resto.',
+      'divisao.hintHasRemainder': '15 ÷ {d} deixou resto {r}. Tente outro número de grupos (como 3 ou 5)!'
     },
 
     en: {
@@ -401,7 +428,34 @@
       'mult.splitPos': 'Split position',
       'mult.subNormal': '{rows} row(s) with {cols} square(s) in each',
       'mult.subSplit': 'Distributive property: splitting {cols} columns into {a} + {b}',
-      'mult.gridAria': 'Rectangle of {rows} rows by {cols} columns, area {total}'
+      'mult.gridAria': 'Rectangle of {rows} rows by {cols} columns, area {total}',
+
+      // Module 4: Visual Division
+      'divisao.title': 'Visual Division',
+      'divisao.subtitle': 'Share items into equal groups and see the quotient and remainder.',
+      'divisao.freeInstruction': 'Pick the total items and number of groups, then deal one per group each round.',
+      'divisao.c1': 'Challenge 1: Share 12 items into 3 equal groups until none are left.',
+      'divisao.c2': 'Challenge 2: Share 14 items into 4 equal groups and find the remainder.',
+      'divisao.c3': 'Challenge 3: With 15 items, pick a number of groups (2 to 6) that gives remainder 0 and deal all.',
+      'divisao.success1': 'Perfect! 12 ÷ 3 = 4, remainder 0 — each group has exactly 4 items!',
+      'divisao.success2': 'Well done! 14 ÷ 4 = 3, remainder 2 — 2 items are left over!',
+      'divisao.success3': 'Excellent! 15 ÷ {d} = {q}, remainder 0 — exact division!',
+      'divisao.dividendLabel': 'Items (dividend)',
+      'divisao.divisorLabel': 'Groups (divisor)',
+      'divisao.dealRound': 'Deal +1 to each',
+      'divisao.dealAll': 'Deal all',
+      'divisao.collect': 'Collect items',
+      'divisao.poolTitle': 'Tray to share ({n})',
+      'divisao.remainderTitle': 'Remainder: {n} (not enough for another round)',
+      'divisao.exactPool': 'All shared (remainder 0)',
+      'divisao.groupLabel': 'Group {n}',
+      'divisao.eqFinal': '{div} ÷ {d} = {q}, remainder {r}',
+      'divisao.eqCheck': 'Check: {q} × {d} + {r} = {div}',
+      'divisao.eqPartial': '{div} ÷ {d} → {q} per group ({left} left in tray)',
+      'divisao.hintKeepDistributing': 'You can still share more! Click "Deal +1 to each" ({left} in tray).',
+      'divisao.hintSetTarget': 'Set {div} items and {d} groups, then deal all.',
+      'divisao.hintSet15': 'Set 15 items and choose a number of groups that divides 15 evenly.',
+      'divisao.hintHasRemainder': '15 ÷ {d} left remainder {r}. Try another number of groups (like 3 or 5)!'
     }
   };
 
