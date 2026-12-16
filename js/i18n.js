@@ -271,7 +271,27 @@
       'fracoes.hint2More': 'A barra do Trilho B passou da largura de 1/2. Toque em uma peça para ajustar.',
       'fracoes.hint3Diff': 'Você chegou em 3/4! Agora tente usar pelo menos dois tamanhos diferentes (ex: 1/2 + 1/4).',
       'fracoes.hint3Less': 'Soma atual no Trilho A: {sum}. Falta um pouco para chegar em 3/4.',
-      'fracoes.hint3More': 'Soma atual no Trilho A: {sum}. Passou de 3/4 — toque em uma peça para retirar.'
+      'fracoes.hint3More': 'Soma atual no Trilho A: {sum}. Passou de 3/4 — toque em uma peça para retirar.',
+
+      // Módulo 6: Decimais e Dinheiro
+      'decimais.title': 'Decimais e Dinheiro',
+      'decimais.subtitle': 'Combine moedas e veja o valor decimal aparecer na reta numérica de 0 a 5.',
+      'decimais.freeInstruction': 'Toque nas moedas para colocar na bandeja e observe o marcador deslizar na reta.',
+      'decimais.c1': 'Desafio 1: Monte exatamente {target} na bandeja e veja o ponto no meio entre 1 e 2.',
+      'decimais.c2': 'Desafio 2: Combine moedas para formar {target} na reta numérica.',
+      'decimais.c3': 'Desafio 3: Monte {target} sem usar nenhuma moeda de {one}.',
+      'decimais.success1': 'Perfeito! Você formou {target} — exatamente 1 inteiro e meio!',
+      'decimais.success2': 'Muito bem! Você montou {target} na bandeja e na reta numérica!',
+      'decimais.success3': 'Incrível! Você formou {target} usando apenas moedas menores!',
+      'decimais.lineTitle': 'Reta Numérica (0 a 5)',
+      'decimais.paletteTitle': 'Moedas disponíveis (toque para adicionar)',
+      'decimais.trayTitle': 'Sua bandeja ({count} moedas — toque em uma moeda para tirar)',
+      'decimais.trayEmpty': 'Bandeja vazia. Toque nas moedas acima para somar valores.',
+      'decimais.decomp': '{w} inteiro(s) + {t} décimo(s) + {h} centésimo(s)',
+      'decimais.hintMax': 'O limite desta reta numérica é {max}. Retire uma moeda antes de adicionar mais.',
+      'decimais.hintLess': 'Você tem {cur}. Falta adicionar {diff} para chegar em {target}.',
+      'decimais.hintMore': 'Você tem {cur}. Passou {diff} de {target} — toque em uma moeda da bandeja para retirar.',
+      'decimais.hintNoOne': 'O valor está certo, mas retire a moeda de {one} e use moedas menores!'
     },
 
     en: {
@@ -535,7 +555,27 @@
       'fracoes.hint2More': 'Rail B went past 1/2. Tap a piece to adjust.',
       'fracoes.hint3Diff': 'You reached 3/4! Now try using at least two different sizes (e.g. 1/2 + 1/4).',
       'fracoes.hint3Less': 'Current sum on Rail A: {sum}. Add a bit more to reach 3/4.',
-      'fracoes.hint3More': 'Current sum on Rail A: {sum}. Past 3/4 — tap a piece to remove it.'
+      'fracoes.hint3More': 'Current sum on Rail A: {sum}. Past 3/4 — tap a piece to remove it.',
+
+      // Module 6: Decimals & Money
+      'decimais.title': 'Decimals & Money',
+      'decimais.subtitle': 'Combine coins and watch the decimal value move along the 0 to 5 number line.',
+      'decimais.freeInstruction': 'Tap coins to place them on the tray and watch the marker slide along the number line.',
+      'decimais.c1': 'Challenge 1: Build exactly {target} on the tray and see it land halfway between 1 and 2.',
+      'decimais.c2': 'Challenge 2: Combine coins to make {target} on the number line.',
+      'decimais.c3': 'Challenge 3: Build {target} without using any {one} coin.',
+      'decimais.success1': 'Perfect! You built {target} — right at one and a half!',
+      'decimais.success2': 'Well done! You built {target} on the tray and number line!',
+      'decimais.success3': 'Awesome! You built {target} using only smaller coins!',
+      'decimais.lineTitle': 'Number Line (0 to 5)',
+      'decimais.paletteTitle': 'Available coins (tap to add)',
+      'decimais.trayTitle': 'Your tray ({count} coins — tap a coin to remove)',
+      'decimais.trayEmpty': 'Tray is empty. Tap coins above to add values.',
+      'decimais.decomp': '{w} whole(s) + {t} tenth(s) + {h} hundredth(s)',
+      'decimais.hintMax': 'This number line goes up to {max}. Remove a coin before adding more.',
+      'decimais.hintLess': 'You have {cur}. Add {diff} more to reach {target}.',
+      'decimais.hintMore': 'You have {cur}. That is {diff} over {target} — tap a coin on the tray to remove it.',
+      'decimais.hintNoOne': 'The total is right, but remove the {one} coin and use smaller coins!'
     }
   };
 
