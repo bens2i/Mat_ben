@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Laboratório Visual de Matemática — Design System Global (Mobile-First)
+   Matben — Laboratório Visual de Matemática | Design System Global (Mobile-First)
    ========================================================================== */
 
 :root {
@@ -52,12 +52,15 @@
   --color-teal-soft: #ECFEFF;
   --color-teal-border: #A5F3FC;
 
-  /* Cores fixas por módulo */
-  --mod-base10: var(--color-blue);
-  --mod-multiplicacao: var(--color-teal);
-  --mod-fracoes: var(--color-purple);
-  --mod-negativos: var(--color-amber);
-  --mod-balanca: var(--color-green);
+  --color-indigo: #4338CA;
+  --color-indigo-text: #3730A3;
+  --color-indigo-soft: #EEF2FF;
+  --color-indigo-border: #C7D2FE;
+
+  --color-orange: #C2410C;
+  --color-orange-text: #9A3412;
+  --color-orange-soft: #FFF7ED;
+  --color-orange-border: #FED7AA;
 
   /* Raios, espaçamentos e tipografia */
   --radius-sm: 8px;
@@ -156,18 +159,75 @@ h3 {
   }
 }
 
-/* Cabeçalho do portal */
+/* Alternador instantâneo PT | EN */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  padding: 2px;
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.lang-btn {
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lang-btn:hover:not(.is-active) {
+  color: var(--text-primary);
+  background-color: var(--bg-subtle);
+}
+
+.lang-btn.is-active {
+  background-color: var(--color-blue);
+  color: var(--text-inverse);
+}
+
+.lang-divider {
+  color: var(--border-strong);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0 2px;
+  user-select: none;
+}
+
+/* Cabeçalho do portal Matben */
 .portal-header {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-5);
+}
+
+.portal-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
 }
 
 .portal-brand {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  min-width: 0;
+  flex: 1 1 260px;
 }
 
 .portal-logo {
@@ -183,20 +243,30 @@ h3 {
   box-shadow: var(--shadow-sm);
 }
 
+.portal-brand-kicker {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-blue-text);
+  margin-bottom: 2px;
+}
+
 .portal-title {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.55rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--text-primary);
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .portal-subtitle {
   margin: var(--space-1) 0 0;
   color: var(--text-secondary);
   font-size: 0.95rem;
-  max-width: 60ch;
+  max-width: 62ch;
 }
 
 @media (min-width: 768px) {
@@ -204,11 +274,11 @@ h3 {
     font-size: 2rem;
   }
   .portal-subtitle {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
   }
 }
 
-/* Painel de progresso geral */
+/* Painel de progresso geral e por ciclo */
 .progress-card {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
@@ -220,13 +290,21 @@ h3 {
   gap: var(--space-4);
 }
 
+.progress-top-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 @media (min-width: 768px) {
   .progress-card {
+    padding: var(--space-5) var(--space-6);
+  }
+  .progress-top-row {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-6);
-    padding: var(--space-5) var(--space-6);
   }
 }
 
@@ -252,18 +330,22 @@ h3 {
 
 .progress-count {
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   color: var(--color-blue-text);
   font-variant-numeric: tabular-nums;
 }
 
 .progress-track {
   width: 100%;
-  height: 14px;
+  height: 12px;
   background-color: var(--bg-subtle);
   border-radius: var(--radius-pill);
   overflow: hidden;
   border: 1px solid var(--border-subtle);
+}
+
+.progress-track.is-sm {
+  height: 8px;
 }
 
 .progress-fill {
@@ -274,11 +356,96 @@ h3 {
   transition: width var(--transition-med);
 }
 
+.progress-fill.is-ef1 {
+  background: linear-gradient(90deg, var(--color-blue), var(--color-teal));
+}
+
+.progress-fill.is-ef2 {
+  background: linear-gradient(90deg, var(--color-purple), var(--color-indigo));
+}
+
 .progress-actions {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   flex-shrink: 0;
+}
+
+.cycle-progress-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (min-width: 768px) {
+  .cycle-progress-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+.cycle-progress-item .progress-label {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.cycle-progress-item .progress-count {
+  font-size: 0.85rem;
+}
+
+/* Abas de ciclo (Fundamental 1 | Fundamental 2) */
+.cycle-tabs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-2);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .cycle-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cycle-tab {
+  min-height: var(--touch-min);
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 800;
+  font-size: 0.98rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cycle-tab:hover:not(.is-active) {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.cycle-tab.is-active {
+  background-color: var(--color-blue);
+  color: var(--text-inverse);
+  box-shadow: var(--shadow-sm);
+}
+
+.cycle-panel[hidden] {
+  display: none;
 }
 
 /* Botões (área de toque mínima 44x44px) */
@@ -309,7 +476,7 @@ h3 {
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
   transform: none;
 }
@@ -365,7 +532,7 @@ h3 {
 
 /* Grade de trilhas (Mobile-First: 1 coluna < 768px) */
 .section-heading {
-  margin: var(--space-6) 0 var(--space-3);
+  margin: var(--space-4) 0 var(--space-3);
   font-size: 1.15rem;
   font-weight: 800;
   color: var(--text-primary);
@@ -403,36 +570,77 @@ h3 {
   transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
 }
 
-.module-card:hover {
+.module-card:not(.is-coming-soon):hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
   border-color: var(--card-border, var(--border-strong));
 }
 
-.module-card[data-module="base10"] {
-  --card-accent: var(--mod-base10);
+.module-card.is-coming-soon {
+  background-color: #FAFCFF;
+  border-style: dashed;
+  border-color: var(--border-strong);
+  opacity: 0.86;
+}
+
+/* Cores fixas por módulo (EF1 e EF2) */
+.module-card[data-module="dezena"],
+.module-card[data-module="potencias"] {
+  --card-accent: var(--color-indigo);
+  --card-soft: var(--color-indigo-soft);
+  --card-border: var(--color-indigo-border);
+}
+.module-card[data-module="base10"],
+.module-card[data-module="cartesiano"] {
+  --card-accent: var(--color-blue);
   --card-soft: var(--color-blue-soft);
   --card-border: var(--color-blue-border);
 }
-.module-card[data-module="multiplicacao"] {
-  --card-accent: var(--mod-multiplicacao);
+.module-card[data-module="multiplicacao"],
+.module-card[data-module="angulos"] {
+  --card-accent: var(--color-teal);
   --card-soft: var(--color-teal-soft);
   --card-border: var(--color-teal-border);
 }
-.module-card[data-module="fracoes"] {
-  --card-accent: var(--mod-fracoes);
+.module-card[data-module="divisao"],
+.module-card[data-module="proporcao"] {
+  --card-accent: var(--color-orange);
+  --card-soft: var(--color-orange-soft);
+  --card-border: var(--color-orange-border);
+}
+.module-card[data-module="fracoes"],
+.module-card[data-module="porcentagem"] {
+  --card-accent: var(--color-purple);
   --card-soft: var(--color-purple-soft);
   --card-border: var(--color-purple-border);
 }
+.module-card[data-module="decimais"],
+.module-card[data-module="balanca"] {
+  --card-accent: var(--color-green);
+  --card-soft: var(--color-green-soft);
+  --card-border: var(--color-green-border);
+}
+.module-card[data-module="padroes"],
+.module-card[data-module="pitagoras"] {
+  --card-accent: var(--color-rose);
+  --card-soft: var(--color-rose-soft);
+  --card-border: var(--color-rose-border);
+}
+.module-card[data-module="geometria"],
 .module-card[data-module="negativos"] {
-  --card-accent: var(--mod-negativos);
+  --card-accent: var(--color-amber);
   --card-soft: var(--color-amber-soft);
   --card-border: var(--color-amber-border);
 }
-.module-card[data-module="balanca"] {
-  --card-accent: var(--mod-balanca);
-  --card-soft: var(--color-green-soft);
-  --card-border: var(--color-green-border);
+.module-card[data-module="medidas"] {
+  --card-accent: var(--color-teal);
+  --card-soft: var(--color-teal-soft);
+  --card-border: var(--color-teal-border);
+}
+.module-card[data-module="graficos"] {
+  --card-accent: var(--color-blue);
+  --card-soft: var(--color-blue-soft);
+  --card-border: var(--color-blue-border);
 }
 
 .module-card-top {
@@ -443,8 +651,8 @@ h3 {
 }
 
 .module-icon {
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   border-radius: var(--radius-md);
   background-color: var(--card-soft, var(--color-blue-soft));
   border: 1px solid var(--card-border, var(--color-blue-border));
@@ -473,20 +681,26 @@ h3 {
   border: 1px solid var(--color-green-border);
 }
 
+.module-badge.is-soon {
+  background-color: var(--color-amber-soft);
+  color: var(--color-amber-text);
+  border: 1px solid var(--color-amber-border);
+}
+
 .module-card-body {
   flex: 1;
 }
 
 .module-card-title {
   margin: 0 0 var(--space-1);
-  font-size: 1.18rem;
+  font-size: 1.12rem;
   font-weight: 800;
   color: var(--text-primary);
 }
 
 .module-card-desc {
   margin: 0;
-  font-size: 0.93rem;
+  font-size: 0.92rem;
   color: var(--text-secondary);
 }
 
@@ -536,6 +750,14 @@ h3 {
   filter: brightness(0.92);
 }
 
+.module-cta-soon {
+  background-color: var(--bg-subtle);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  padding: 10px 16px;
+  cursor: not-allowed;
+}
+
 /* ==========================================================================
    Componentes compartilhados dos módulos (Header, Desafios, Feedback, Modal)
    ========================================================================== */
@@ -559,6 +781,7 @@ h3 {
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
+  flex: 1 1 240px;
 }
 
 .module-topbar-left .btn {
@@ -566,9 +789,33 @@ h3 {
   flex-shrink: 0;
 }
 
+.module-topbar-titles {
+  min-width: 0;
+}
+
+.module-topbar-titlerow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.module-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--color-blue), var(--color-teal));
+  color: var(--text-inverse);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .module-topbar-title {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.18rem;
   font-weight: 800;
   color: var(--text-primary);
   line-height: 1.2;
@@ -580,14 +827,21 @@ h3 {
   color: var(--text-secondary);
 }
 
+.module-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
 .module-topbar-progress {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 6px 12px;
+  padding: 8px 12px;
   border-radius: var(--radius-pill);
   background-color: var(--bg-subtle);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
@@ -657,7 +911,7 @@ h3 {
   font-size: 1rem;
   font-weight: 600;
   color: var(--text-primary);
-  max-width: 65ch;
+  max-width: 68ch;
 }
 
 /* Legenda matemática dinâmica */
@@ -669,7 +923,7 @@ h3 {
   text-align: center;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 800;
   color: var(--text-primary);
   box-shadow: var(--shadow-sm);
@@ -677,7 +931,7 @@ h3 {
 
 @media (min-width: 768px) {
   .math-readout {
-    font-size: 1.65rem;
+    font-size: 1.6rem;
   }
 }
 
@@ -687,6 +941,41 @@ h3 {
   flex-direction: column;
   align-items: center;
   gap: 6px;
+}
+
+/* Containers padrão de área de trabalho nos módulos */
+.workspace-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 768px) {
+  .workspace-card {
+    padding: var(--space-5);
+  }
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.touch-surface {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.scroll-x-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Feedback não-punitivo (nunca "Errado!" ou X vermelho) */
@@ -809,14 +1098,11 @@ h3 {
   border: 0;
 }
 
-/* Respeito a prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
   }
 }

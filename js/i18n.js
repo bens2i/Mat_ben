@@ -1,0 +1,347 @@
+/**
+ * i18n.js — Sistema bilíngue PT-BR / EN-US para o Matben
+ * Chave no localStorage: matben_lang_v1 ("pt" | "en")
+ * Exporta: t(key, params), formatNumber(value, decimals), formatCurrency(value)
+ */
+(function (global) {
+  'use strict';
+
+  const SUPPORTED_LANGS = ['pt', 'en'];
+  const listeners = new Set();
+
+  const DICTIONARIES = {
+    pt: {
+      // Marca e navegação
+      'brand.name': 'Matben',
+      'brand.tagline': 'Laboratório Visual de Matemática',
+      'portal.title': 'Matben — Laboratório Visual de Matemática',
+      'portal.subtitle': 'Mexa nas peças para enxergar como os números funcionam. Escolha um ciclo e uma trilha abaixo.',
+      'portal.footer': 'Matben — Laboratório Visual de Matemática (Ensino Fundamental 1 e 2 • 100% offline)',
+      'nav.back': 'Trilhas',
+      'nav.backAria': 'Voltar para o portal Matben',
+      'lang.switchAria': 'Alternar idioma entre Português e Inglês',
+      'lang.ptLabel': 'Português (Brasil)',
+      'lang.enLabel': 'English (US)',
+
+      // Progresso e ações do portal
+      'progress.overallLabel': 'Progresso geral',
+      'progress.overallCount': '{completed} de {total} desafios ({percent}%)',
+      'progress.ef1Label': 'Fundamental 1 (1º–5º)',
+      'progress.ef2Label': 'Fundamental 2 (6º–9º)',
+      'progress.cycleCount': '{completed}/{total} desafios',
+      'progress.moduleBadge': '{completed}/{total} desafios',
+      'progress.resetBtn': 'Resetar progresso',
+      'progress.resetModalTitle': 'Resetar todo o progresso?',
+      'progress.resetModalMsg': 'Todos os desafios concluídos voltarão para o início para você praticar novamente.',
+      'progress.resetModalConfirm': 'Sim, resetar',
+      'progress.resetModalCancel': 'Cancelar',
+      'progress.resetDone': 'Progresso zerado. Você já pode começar as trilhas novamente!',
+      'progress.ariaOverall': 'Porcentagem geral de desafios concluídos',
+      'progress.ariaEf1': 'Progresso no Ensino Fundamental 1',
+      'progress.ariaEf2': 'Progresso no Ensino Fundamental 2',
+
+      // Abas de ciclo
+      'tabs.cycleAria': 'Selecionar ciclo escolar',
+      'tabs.ef1': 'Fundamental 1 (1º–5º ano)',
+      'tabs.ef2': 'Fundamental 2 (6º–9º ano)',
+      'section.ef1Heading': 'Trilhas do Fundamental 1 (1º ao 5º ano)',
+      'section.ef2Heading': 'Trilhas do Fundamental 2 (6º ao 9º ano)',
+
+      // Cards comuns
+      'card.explore': 'Explorar',
+      'card.comingSoon': 'Em breve',
+      'card.challengesAria': 'Desafios concluídos',
+
+      // Módulos EF1 (1 a 10)
+      'mod.dezena.title': '1. Quadro de 10',
+      'mod.dezena.desc': 'Monte números até 20 e descubra os amigos do 10 em dois quadros interativos.',
+      'mod.base10.title': '2. Blocos Base 10',
+      'mod.base10.desc': 'Junte cubinhos, barras e placas para ver dezenas e centenas se formarem.',
+      'mod.multiplicacao.title': '3. Retângulo de Multiplicação',
+      'mod.multiplicacao.desc': 'Monte grades e corte o retângulo em partes para entender a tabuada.',
+      'mod.divisao.title': '4. Divisão Visual',
+      'mod.divisao.desc': 'Distribua itens em grupos iguais e veja com clareza o quociente e o resto.',
+      'mod.fracoes.title': '5. Barras de Frações',
+      'mod.fracoes.desc': 'Encaixe barras coloridas e compare pedaços equivalentes e somas de frações.',
+      'mod.decimais.title': '6. Decimais e Dinheiro',
+      'mod.decimais.desc': 'Combine moedas na bandeja e veja o valor aparecer na reta numérica.',
+      'mod.padroes.title': '7. Padrões e Igualdade',
+      'mod.padroes.desc': 'Complete sequências visuais e equilibre somas na balança sem usar letras.',
+      'mod.geometria.title': '8. Área, Perímetro e Simetria',
+      'mod.geometria.desc': 'Pinte quadradinhos na malha para medir área, contorno e reflexos no espelho.',
+      'mod.medidas.title': '9. Relógio e Régua',
+      'mod.medidas.desc': 'Gire os ponteiros do relógio e meça objetos em centímetros e milímetros.',
+      'mod.graficos.title': '10. Gráficos e Roleta',
+      'mod.graficos.desc': 'Empilhe blocos em gráficos de barras e teste a sorte numa roleta divisível.',
+
+      // Módulos EF2 (11 a 18)
+      'mod.negativos.title': '11. Elevador de Subsolo',
+      'mod.negativos.desc': 'Suba e desça andares acima e abaixo do térreo com números negativos.',
+      'mod.balanca.title': '12. Balança de Equações',
+      'mod.balanca.desc': 'Equilibre os dois pratos com ações simétricas para descobrir o valor de x.',
+      'mod.porcentagem.title': '13. Grade de Porcentagem',
+      'mod.porcentagem.desc': 'Pinte a grade 10×10 conectando porcentagem, fração, decimal e descontos.',
+      'mod.proporcao.title': '14. Barras de Razão e Proporção',
+      'mod.proporcao.desc': 'Escale receitas e misturas mantendo a proporção entre as duas barras.',
+      'mod.potencias.title': '15. Potências e Raízes',
+      'mod.potencias.desc': 'Explore quadrados e cubos perfeitos ligando área, volume e raízes.',
+      'mod.angulos.title': '16. Ângulos e Triângulos',
+      'mod.angulos.desc': 'Arraste o transferidor e os vértices do triângulo para provar a soma de 180°.',
+      'mod.pitagoras.title': '17. Pitágoras Visual',
+      'mod.pitagoras.desc': 'Ajuste os catetos e veja as áreas dos quadrados mostrarem a² + b² = c².',
+      'mod.cartesiano.title': '18. Plano Cartesiano e Retas',
+      'mod.cartesiano.desc': 'Arraste dois pontos na grade e acompanhe inclinação e intercepto em y = ax + b.',
+
+      // Controlador de desafios e UI compartilhada
+      'ui.modesAria': 'Modos e desafios do módulo',
+      'ui.freeMode': 'Modo Livre',
+      'ui.challengeTab': 'Desafio {num}',
+      'ui.challengeTabDone': 'Desafio {num} ✓',
+      'ui.defaultFreeInstruction': 'Explore livremente as peças e observe a expressão mudar em tempo real.',
+      'ui.defaultSuccess': 'Muito bem! Você concluiu o Desafio {num}!',
+      'ui.nextChallenge': 'Ir para o Desafio {num}',
+      'ui.backToFree': 'Voltar ao Modo Livre',
+      'ui.confirmTitle': 'Confirmar ação',
+      'ui.confirmOk': 'Confirmar',
+      'ui.confirmCancel': 'Cancelar',
+      'ui.clear': 'Limpar',
+      'ui.reset': 'Reiniciar',
+      'ui.check': 'Verificar'
+    },
+
+    en: {
+      // Brand & navigation
+      'brand.name': 'Matben',
+      'brand.tagline': 'Visual Math Lab',
+      'portal.title': 'Matben — Visual Math Lab',
+      'portal.subtitle': 'Move the pieces to see how numbers work. Pick a grade band and a track below.',
+      'portal.footer': 'Matben — Visual Math Lab (Elementary & Middle School • 100% offline)',
+      'nav.back': 'Tracks',
+      'nav.backAria': 'Back to Matben portal',
+      'lang.switchAria': 'Switch language between Portuguese and English',
+      'lang.ptLabel': 'Português (Brasil)',
+      'lang.enLabel': 'English (US)',
+
+      // Portal progress & actions
+      'progress.overallLabel': 'Overall progress',
+      'progress.overallCount': '{completed} of {total} challenges ({percent}%)',
+      'progress.ef1Label': 'Elementary (Grades 1–5)',
+      'progress.ef2Label': 'Middle School (Grades 6–9)',
+      'progress.cycleCount': '{completed}/{total} challenges',
+      'progress.moduleBadge': '{completed}/{total} challenges',
+      'progress.resetBtn': 'Reset progress',
+      'progress.resetModalTitle': 'Reset all progress?',
+      'progress.resetModalMsg': 'All completed challenges will return to the start so you can practice again.',
+      'progress.resetModalConfirm': 'Yes, reset',
+      'progress.resetModalCancel': 'Cancel',
+      'progress.resetDone': 'Progress cleared. You can start the tracks again!',
+      'progress.ariaOverall': 'Overall percentage of completed challenges',
+      'progress.ariaEf1': 'Elementary school progress',
+      'progress.ariaEf2': 'Middle school progress',
+
+      // Cycle tabs
+      'tabs.cycleAria': 'Select school level',
+      'tabs.ef1': 'Elementary (Grades 1–5)',
+      'tabs.ef2': 'Middle School (Grades 6–9)',
+      'section.ef1Heading': 'Elementary Tracks (Grades 1 to 5)',
+      'section.ef2Heading': 'Middle School Tracks (Grades 6 to 9)',
+
+      // Common cards
+      'card.explore': 'Explore',
+      'card.comingSoon': 'Coming soon',
+      'card.challengesAria': 'Completed challenges',
+
+      // EF1 Modules (1 to 10)
+      'mod.dezena.title': '1. Ten-Frames',
+      'mod.dezena.desc': 'Build numbers up to 20 and discover friends of 10 in two interactive frames.',
+      'mod.base10.title': '2. Base-10 Blocks',
+      'mod.base10.desc': 'Combine unit cubes, ten-rods, and hundred-flats to see place value in action.',
+      'mod.multiplicacao.title': '3. Multiplication Area',
+      'mod.multiplicacao.desc': 'Build grids and split rectangles into parts to understand times tables.',
+      'mod.divisao.title': '4. Visual Division',
+      'mod.divisao.desc': 'Share items into equal groups and clearly see the quotient and remainder.',
+      'mod.fracoes.title': '5. Fraction Bars',
+      'mod.fracoes.desc': 'Snap colored bars together to compare equivalent fractions and sums.',
+      'mod.decimais.title': '6. Decimals & Money',
+      'mod.decimais.desc': 'Combine coins on the tray and watch the value appear on the number line.',
+      'mod.padroes.title': '7. Patterns & Equality',
+      'mod.padroes.desc': 'Complete visual sequences and balance sums on a scale without letters.',
+      'mod.geometria.title': '8. Area, Perimeter & Symmetry',
+      'mod.geometria.desc': 'Paint grid squares to measure area, perimeter, and mirror reflections.',
+      'mod.medidas.title': '9. Clock & Ruler',
+      'mod.medidas.desc': 'Drag clock hands and measure objects in centimeters and millimeters.',
+      'mod.graficos.title': '10. Bar Charts & Spinner',
+      'mod.graficos.desc': 'Stack blocks into bar charts and test probability with a split spinner.',
+
+      // EF2 Modules (11 to 18)
+      'mod.negativos.title': '11. Basement Elevator',
+      'mod.negativos.desc': 'Ride floors above and below ground level to master negative numbers.',
+      'mod.balanca.title': '12. Equation Balance',
+      'mod.balanca.desc': 'Keep both pans balanced with symmetric moves to find the value of x.',
+      'mod.porcentagem.title': '13. Percentage Grid',
+      'mod.porcentagem.desc': 'Shade a 10×10 grid linking percents, fractions, decimals, and discounts.',
+      'mod.proporcao.title': '14. Ratio & Proportion Bars',
+      'mod.proporcao.desc': 'Scale recipes and mixtures while keeping both bars in proportion.',
+      'mod.potencias.title': '15. Powers & Roots',
+      'mod.potencias.desc': 'Explore perfect squares and cubes connecting area, volume, and roots.',
+      'mod.angulos.title': '16. Angles & Triangles',
+      'mod.angulos.desc': 'Drag a protractor and triangle vertices to prove angles add up to 180°.',
+      'mod.pitagoras.title': '17. Visual Pythagoras',
+      'mod.pitagoras.desc': 'Adjust the legs and watch the square areas show a² + b² = c².',
+      'mod.cartesiano.title': '18. Coordinate Plane & Lines',
+      'mod.cartesiano.desc': 'Drag two points on the grid to see slope and intercept in y = ax + b.',
+
+      // Challenge controller & shared UI
+      'ui.modesAria': 'Module modes and challenges',
+      'ui.freeMode': 'Free Mode',
+      'ui.challengeTab': 'Challenge {num}',
+      'ui.challengeTabDone': 'Challenge {num} ✓',
+      'ui.defaultFreeInstruction': 'Explore the pieces freely and watch the math update in real time.',
+      'ui.defaultSuccess': 'Great job! You completed Challenge {num}!',
+      'ui.nextChallenge': 'Go to Challenge {num}',
+      'ui.backToFree': 'Back to Free Mode',
+      'ui.confirmTitle': 'Confirm action',
+      'ui.confirmOk': 'Confirm',
+      'ui.confirmCancel': 'Cancel',
+      'ui.clear': 'Clear',
+      'ui.reset': 'Reset',
+      'ui.check': 'Check'
+    }
+  };
+
+  let currentLang = global.MatbenStorage ? global.MatbenStorage.loadLang() : 'pt';
+  if (!SUPPORTED_LANGS.includes(currentLang)) {
+    currentLang = 'pt';
+  }
+
+  function registerTranslations(lang, entries) {
+    if (!SUPPORTED_LANGS.includes(lang) || !entries || typeof entries !== 'object') return;
+    Object.assign(DICTIONARIES[lang], entries);
+  }
+
+  function getLang() {
+    return currentLang;
+  }
+
+  function t(key, params) {
+    const dict = DICTIONARIES[currentLang] || DICTIONARIES.pt;
+    let template = Object.prototype.hasOwnProperty.call(dict, key)
+      ? dict[key]
+      : (Object.prototype.hasOwnProperty.call(DICTIONARIES.pt, key) ? DICTIONARIES.pt[key] : null);
+
+    if (template === null) {
+      console.warn('[MatbenI18n] Chave de tradução ausente:', key);
+      return key;
+    }
+
+    if (params && typeof params === 'object') {
+      template = template.replace(/\{(\w+)\}/g, (match, name) => {
+        return Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match;
+      });
+    }
+    return template;
+  }
+
+  function formatNumber(value, decimals) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return String(value);
+    const fixed = typeof decimals === 'number' && decimals >= 0
+      ? num.toFixed(decimals)
+      : String(num);
+    if (currentLang === 'pt') {
+      return fixed.replace('.', ',');
+    }
+    return fixed;
+  }
+
+  function formatCurrency(value) {
+    const num = Number(value);
+    const safe = Number.isFinite(num) ? num : 0;
+    const absStr = formatNumber(Math.abs(safe), 2);
+    const sign = safe < 0 ? '-' : '';
+    if (currentLang === 'pt') {
+      return `${sign}R$ ${absStr}`;
+    }
+    return `${sign}$ ${absStr}`;
+  }
+
+  function applyTranslations(root) {
+    const scope = root || document;
+    document.documentElement.lang = currentLang === 'en' ? 'en-US' : 'pt-BR';
+
+    const titleEl = document.querySelector('title[data-i18n]');
+    if (titleEl) {
+      document.title = t(titleEl.getAttribute('data-i18n'));
+    }
+
+    const textNodes = scope.querySelectorAll('[data-i18n]');
+    textNodes.forEach((el) => {
+      if (el.tagName === 'TITLE') return;
+      const key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+
+    const ariaNodes = scope.querySelectorAll('[data-i18n-aria]');
+    ariaNodes.forEach((el) => {
+      const key = el.getAttribute('data-i18n-aria');
+      if (key) el.setAttribute('aria-label', t(key));
+    });
+
+    const titleAttrNodes = scope.querySelectorAll('[data-i18n-title]');
+    titleAttrNodes.forEach((el) => {
+      const key = el.getAttribute('data-i18n-title');
+      if (key) el.setAttribute('title', t(key));
+    });
+
+    // Atualiza todos os botões de alternância PT | EN na página
+    document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
+      const btnLang = btn.getAttribute('data-lang-btn');
+      const isActive = btnLang === currentLang;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+  }
+
+  function setLang(lang) {
+    if (!SUPPORTED_LANGS.includes(lang)) {
+      console.warn('[MatbenI18n] Idioma não suportado:', lang);
+      return currentLang;
+    }
+    currentLang = lang;
+    if (global.MatbenStorage) {
+      global.MatbenStorage.saveLang(lang);
+    }
+    applyTranslations();
+    listeners.forEach((cb) => {
+      try {
+        cb(currentLang);
+      } catch (err) {
+        console.warn('[MatbenI18n] Erro em listener de idioma:', err);
+      }
+    });
+    return currentLang;
+  }
+
+  function onLangChange(cb) {
+    if (typeof cb !== 'function') return () => {};
+    listeners.add(cb);
+    return () => listeners.delete(cb);
+  }
+
+  const api = {
+    SUPPORTED_LANGS: SUPPORTED_LANGS.slice(),
+    getLang,
+    setLang,
+    t,
+    formatNumber,
+    formatCurrency,
+    registerTranslations,
+    applyTranslations,
+    onLangChange
+  };
+
+  global.MatbenI18n = api;
+  global.t = t;
+  global.formatNumber = formatNumber;
+  global.formatCurrency = formatCurrency;
+})(window);

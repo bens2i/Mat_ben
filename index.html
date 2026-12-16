@@ -3,53 +3,101 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laboratório Visual de Matemática</title>
+  <title data-i18n="portal.title">Matben — Laboratório Visual de Matemática</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Crect x='5' y='5' width='9' height='9' rx='2' fill='%23fff'/%3E%3Crect x='18' y='5' width='9' height='9' rx='2' fill='%23fff' fill-opacity='.65'/%3E%3Crect x='5' y='18' width='9' height='9' rx='2' fill='%23fff' fill-opacity='.65'/%3E%3Ccircle cx='22.5' cy='22.5' r='4.5' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="portal-header">
-      <div class="portal-brand">
-        <div class="portal-logo" aria-hidden="true">
-          <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
-            <rect x="3" y="3" width="11" height="11" rx="3" fill="currentColor" fill-opacity="0.95"/>
-            <rect x="18" y="3" width="11" height="11" rx="3" fill="currentColor" fill-opacity="0.6"/>
-            <rect x="3" y="18" width="11" height="11" rx="3" fill="currentColor" fill-opacity="0.6"/>
-            <circle cx="23.5" cy="23.5" r="5.5" fill="currentColor" fill-opacity="0.95"/>
-          </svg>
+      <div class="portal-topbar">
+        <div class="portal-brand">
+          <div class="portal-logo" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+              <rect x="3" y="3" width="11" height="11" rx="3" fill="currentColor" fill-opacity="0.95"/>
+              <rect x="18" y="3" width="11" height="11" rx="3" fill="currentColor" fill-opacity="0.6"/>
+              <rect x="3" y="18" width="11" height="11" rx="3" fill="currentColor" fill-opacity="0.6"/>
+              <circle cx="23.5" cy="23.5" r="5.5" fill="currentColor" fill-opacity="0.95"/>
+            </svg>
+          </div>
+          <div>
+            <span class="portal-brand-kicker" data-i18n="brand.tagline">Laboratório Visual de Matemática</span>
+            <h1 class="portal-title" data-i18n="brand.name">Matben</h1>
+            <p class="portal-subtitle" data-i18n="portal.subtitle">
+              Mexa nas peças para enxergar como os números funcionam. Escolha um ciclo e uma trilha abaixo.
+            </p>
+          </div>
         </div>
-        <div>
-          <h1 class="portal-title">Laboratório Visual de Matemática</h1>
-          <p class="portal-subtitle">
-            Mexa nas peças para enxergar como os números funcionam. Escolha uma trilha abaixo para começar.
-          </p>
-        </div>
+
+        <div id="portal-lang-slot"></div>
       </div>
 
-      <section class="progress-card" aria-label="Progresso geral">
-        <div class="progress-info">
-          <div class="progress-header-row">
-            <span class="progress-label">Seu progresso nas trilhas</span>
-            <span id="overall-progress-text" class="progress-count">0 de 15 desafios (0%)</span>
+      <section class="progress-card" data-i18n-aria="progress.overallLabel" aria-label="Progresso geral">
+        <div class="progress-top-row">
+          <div class="progress-info">
+            <div class="progress-header-row">
+              <span class="progress-label" data-i18n="progress.overallLabel">Progresso geral</span>
+              <span id="overall-progress-text" class="progress-count">0 de 54 desafios (0%)</span>
+            </div>
+            <div
+              id="overall-progress-bar"
+              class="progress-track"
+              role="progressbar"
+              data-i18n-aria="progress.ariaOverall"
+              aria-label="Porcentagem geral de desafios concluídos"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div id="overall-progress-fill" class="progress-fill"></div>
+            </div>
           </div>
-          <div
-            id="overall-progress-bar"
-            class="progress-track"
-            role="progressbar"
-            aria-label="Porcentagem de desafios concluídos"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow="0"
-          >
-            <div id="overall-progress-fill" class="progress-fill"></div>
+
+          <div class="progress-actions">
+            <button id="btn-reset-progress" type="button" class="btn btn-danger-soft" data-i18n="progress.resetBtn">
+              Resetar progresso
+            </button>
           </div>
         </div>
 
-        <div class="progress-actions">
-          <button id="btn-reset-progress" type="button" class="btn btn-danger-soft">
-            Resetar progresso
-          </button>
+        <div class="cycle-progress-grid">
+          <div class="cycle-progress-item">
+            <div class="progress-header-row">
+              <span class="progress-label" data-i18n="progress.ef1Label">Fundamental 1 (1º–5º)</span>
+              <span id="ef1-progress-text" class="progress-count">0/30 desafios</span>
+            </div>
+            <div
+              id="ef1-progress-bar"
+              class="progress-track is-sm"
+              role="progressbar"
+              data-i18n-aria="progress.ariaEf1"
+              aria-label="Progresso no Ensino Fundamental 1"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div id="ef1-progress-fill" class="progress-fill is-ef1"></div>
+            </div>
+          </div>
+
+          <div class="cycle-progress-item">
+            <div class="progress-header-row">
+              <span class="progress-label" data-i18n="progress.ef2Label">Fundamental 2 (6º–9º)</span>
+              <span id="ef2-progress-text" class="progress-count">0/24 desafios</span>
+            </div>
+            <div
+              id="ef2-progress-bar"
+              class="progress-track is-sm"
+              role="progressbar"
+              data-i18n-aria="progress.ariaEf2"
+              aria-label="Progresso no Ensino Fundamental 2"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div id="ef2-progress-fill" class="progress-fill is-ef2"></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -57,218 +105,247 @@
     </header>
 
     <main>
-      <h2 class="section-heading">Trilhas Interativas</h2>
+      <div class="cycle-tabs" role="tablist" data-i18n-aria="tabs.cycleAria" aria-label="Selecionar ciclo escolar">
+        <button
+          id="tab-ef1"
+          type="button"
+          class="cycle-tab is-active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-ef1"
+          data-cycle-tab="ef1"
+          data-i18n="tabs.ef1"
+        >
+          Fundamental 1 (1º–5º ano)
+        </button>
+        <button
+          id="tab-ef2"
+          type="button"
+          class="cycle-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-ef2"
+          data-cycle-tab="ef2"
+          data-i18n="tabs.ef2"
+        >
+          Fundamental 2 (6º–9º ano)
+        </button>
+      </div>
 
-      <section class="modules-grid" aria-label="Mapa de módulos de matemática">
-        <!-- Módulo 1: Blocos Base 10 -->
-        <article class="module-card" data-module="base10">
-          <div class="module-card-top">
-            <div class="module-icon" aria-hidden="true">
-              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
-                <rect x="4" y="6" width="14" height="14" rx="2.5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2"/>
-                <rect x="21" y="6" width="5" height="24" rx="2" fill="currentColor" fill-opacity="0.75"/>
-                <rect x="29" y="23" width="5" height="7" rx="1.5" fill="currentColor"/>
-                <rect x="4" y="24" width="6" height="6" rx="1.5" fill="currentColor"/>
-                <rect x="12" y="24" width="6" height="6" rx="1.5" fill="currentColor" fill-opacity="0.5"/>
-              </svg>
-            </div>
-            <span class="module-badge" data-progress-badge="base10">0/3 desafios</span>
-          </div>
-          <div class="module-card-body">
-            <h3 class="module-card-title">1. Blocos Base 10</h3>
-            <p class="module-card-desc">Junte cubinhos, barras e placas para ver dezenas e centenas se formarem.</p>
-          </div>
-          <div class="module-card-footer">
-            <div class="challenge-dots" data-dots="base10" aria-label="Desafios concluídos">
-              <span class="challenge-dot" data-dot="1">1</span>
-              <span class="challenge-dot" data-dot="2">2</span>
-              <span class="challenge-dot" data-dot="3">3</span>
-            </div>
-            <a href="modulos/base10.html" class="btn module-cta">Explorar</a>
-          </div>
-        </article>
+      <section id="panel-ef1" class="cycle-panel" role="tabpanel" aria-labelledby="tab-ef1">
+        <h2 class="section-heading" data-i18n="section.ef1Heading">Trilhas do Fundamental 1 (1º ao 5º ano)</h2>
+        <div id="grid-ef1" class="modules-grid"></div>
+      </section>
 
-        <!-- Módulo 2: Retângulo de Multiplicação -->
-        <article class="module-card" data-module="multiplicacao">
-          <div class="module-card-top">
-            <div class="module-icon" aria-hidden="true">
-              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
-                <rect x="4" y="6" width="16" height="24" rx="2.5" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="2"/>
-                <rect x="22" y="6" width="10" height="24" rx="2.5" fill="currentColor" fill-opacity="0.72"/>
-                <line x1="4" y1="14" x2="20" y2="14" stroke="currentColor" stroke-width="1.5"/>
-                <line x1="4" y1="22" x2="20" y2="22" stroke="currentColor" stroke-width="1.5"/>
-                <line x1="12" y1="6" x2="12" y2="30" stroke="currentColor" stroke-width="1.5"/>
-              </svg>
-            </div>
-            <span class="module-badge" data-progress-badge="multiplicacao">0/3 desafios</span>
-          </div>
-          <div class="module-card-body">
-            <h3 class="module-card-title">2. Retângulo de Multiplicação</h3>
-            <p class="module-card-desc">Monte grades e corte o retângulo em partes para entender a tabuada.</p>
-          </div>
-          <div class="module-card-footer">
-            <div class="challenge-dots" data-dots="multiplicacao" aria-label="Desafios concluídos">
-              <span class="challenge-dot" data-dot="1">1</span>
-              <span class="challenge-dot" data-dot="2">2</span>
-              <span class="challenge-dot" data-dot="3">3</span>
-            </div>
-            <a href="modulos/multiplicacao.html" class="btn module-cta">Explorar</a>
-          </div>
-        </article>
-
-        <!-- Módulo 3: Barras de Frações -->
-        <article class="module-card" data-module="fracoes">
-          <div class="module-card-top">
-            <div class="module-icon" aria-hidden="true">
-              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
-                <rect x="4" y="6" width="28" height="6" rx="2" fill="currentColor"/>
-                <rect x="4" y="15" width="13" height="6" rx="2" fill="currentColor" fill-opacity="0.7"/>
-                <rect x="19" y="15" width="13" height="6" rx="2" fill="currentColor" fill-opacity="0.35"/>
-                <rect x="4" y="24" width="8" height="6" rx="2" fill="currentColor" fill-opacity="0.55"/>
-                <rect x="14" y="24" width="8" height="6" rx="2" fill="currentColor" fill-opacity="0.55"/>
-                <rect x="24" y="24" width="8" height="6" rx="2" fill="currentColor" fill-opacity="0.25"/>
-              </svg>
-            </div>
-            <span class="module-badge" data-progress-badge="fracoes">0/3 desafios</span>
-          </div>
-          <div class="module-card-body">
-            <h3 class="module-card-title">3. Barras de Frações</h3>
-            <p class="module-card-desc">Encaixe barras coloridas e compare pedaços que têm o mesmo tamanho.</p>
-          </div>
-          <div class="module-card-footer">
-            <div class="challenge-dots" data-dots="fracoes" aria-label="Desafios concluídos">
-              <span class="challenge-dot" data-dot="1">1</span>
-              <span class="challenge-dot" data-dot="2">2</span>
-              <span class="challenge-dot" data-dot="3">3</span>
-            </div>
-            <a href="modulos/fracoes.html" class="btn module-cta">Explorar</a>
-          </div>
-        </article>
-
-        <!-- Módulo 4: Elevador de Subsolo -->
-        <article class="module-card" data-module="negativos">
-          <div class="module-card-top">
-            <div class="module-icon" aria-hidden="true">
-              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
-                <rect x="9" y="4" width="18" height="28" rx="3" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2"/>
-                <line x1="9" y1="18" x2="27" y2="18" stroke="currentColor" stroke-width="2.5"/>
-                <path d="M18 8L22 13H14L18 8Z" fill="currentColor"/>
-                <path d="M18 28L14 23H22L18 28Z" fill="currentColor"/>
-              </svg>
-            </div>
-            <span class="module-badge" data-progress-badge="negativos">0/3 desafios</span>
-          </div>
-          <div class="module-card-body">
-            <h3 class="module-card-title">4. Elevador de Subsolo</h3>
-            <p class="module-card-desc">Suba e desça andares acima e abaixo do térreo com números negativos.</p>
-          </div>
-          <div class="module-card-footer">
-            <div class="challenge-dots" data-dots="negativos" aria-label="Desafios concluídos">
-              <span class="challenge-dot" data-dot="1">1</span>
-              <span class="challenge-dot" data-dot="2">2</span>
-              <span class="challenge-dot" data-dot="3">3</span>
-            </div>
-            <a href="modulos/negativos.html" class="btn module-cta">Explorar</a>
-          </div>
-        </article>
-
-        <!-- Módulo 5: Balança de Equações -->
-        <article class="module-card" data-module="balanca">
-          <div class="module-card-top">
-            <div class="module-icon" aria-hidden="true">
-              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
-                <line x1="18" y1="7" x2="18" y2="29" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                <line x1="11" y1="29" x2="25" y2="29" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                <line x1="6" y1="12" x2="30" y2="12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                <path d="M6 12L3 20H11L8 12" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                <path d="M28 12L25 20H33L30 12" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <span class="module-badge" data-progress-badge="balanca">0/3 desafios</span>
-          </div>
-          <div class="module-card-body">
-            <h3 class="module-card-title">5. Balança de Equações</h3>
-            <p class="module-card-desc">Equilibre os dois pratos e descubra o valor da caixa misteriosa x.</p>
-          </div>
-          <div class="module-card-footer">
-            <div class="challenge-dots" data-dots="balanca" aria-label="Desafios concluídos">
-              <span class="challenge-dot" data-dot="1">1</span>
-              <span class="challenge-dot" data-dot="2">2</span>
-              <span class="challenge-dot" data-dot="3">3</span>
-            </div>
-            <a href="modulos/balanca.html" class="btn module-cta">Explorar</a>
-          </div>
-        </article>
+      <section id="panel-ef2" class="cycle-panel" role="tabpanel" aria-labelledby="tab-ef2" hidden>
+        <h2 class="section-heading" data-i18n="section.ef2Heading">Trilhas do Fundamental 2 (6º ao 9º ano)</h2>
+        <div id="grid-ef2" class="modules-grid"></div>
       </section>
     </main>
 
-    <footer class="portal-footer">
-      Laboratório Visual de Matemática Básica — Ensino Fundamental (100% offline no navegador)
+    <footer class="portal-footer" data-i18n="portal.footer">
+      Matben — Laboratório Visual de Matemática (Ensino Fundamental 1 e 2 • 100% offline)
     </footer>
   </div>
 
   <script src="js/storage.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/ui-helpers.js"></script>
   <script>
     (function () {
       'use strict';
 
-      const progressText = document.getElementById('overall-progress-text');
-      const progressBar = document.getElementById('overall-progress-bar');
-      const progressFill = document.getElementById('overall-progress-fill');
+      const EF1_MODULES = [
+        { id: 'dezena', href: 'modulos/dezena.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect x="3" y="8" width="30" height="20" rx="3" stroke="currentColor" stroke-width="2.2"/><line x1="3" y1="18" x2="33" y2="18" stroke="currentColor" stroke-width="1.6"/><line x1="9" y1="8" x2="9" y2="28" stroke="currentColor" stroke-width="1.5"/><line x1="15" y1="8" x2="15" y2="28" stroke="currentColor" stroke-width="1.5"/><line x1="21" y1="8" x2="21" y2="28" stroke="currentColor" stroke-width="1.5"/><line x1="27" y1="8" x2="27" y2="28" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="13" r="2.1" fill="currentColor"/><circle cx="12" cy="13" r="2.1" fill="currentColor"/><circle cx="18" cy="13" r="2.1" fill="currentColor"/></svg>' },
+        { id: 'base10', href: 'modulos/base10.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect x="4" y="6" width="14" height="14" rx="2.5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2"/><rect x="21" y="6" width="5" height="24" rx="2" fill="currentColor" fill-opacity="0.75"/><rect x="29" y="23" width="5" height="7" rx="1.5" fill="currentColor"/><rect x="4" y="24" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="12" y="24" width="6" height="6" rx="1.5" fill="currentColor" fill-opacity="0.5"/></svg>' },
+        { id: 'multiplicacao', href: 'modulos/multiplicacao.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect x="4" y="6" width="16" height="24" rx="2.5" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="2"/><rect x="22" y="6" width="10" height="24" rx="2.5" fill="currentColor" fill-opacity="0.72"/><line x1="4" y1="14" x2="20" y2="14" stroke="currentColor" stroke-width="1.5"/><line x1="4" y1="22" x2="20" y2="22" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="6" x2="12" y2="30" stroke="currentColor" stroke-width="1.5"/></svg>' },
+        { id: 'divisao', href: 'modulos/divisao.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect x="4" y="10" width="11" height="16" rx="3" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2"/><rect x="18" y="10" width="11" height="16" rx="3" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="15" r="2" fill="currentColor"/><circle cx="9.5" cy="21" r="2" fill="currentColor"/><circle cx="23.5" cy="15" r="2" fill="currentColor"/><circle cx="23.5" cy="21" r="2" fill="currentColor"/><circle cx="32" cy="24" r="2.2" fill="currentColor" fill-opacity="0.65"/></svg>' },
+        { id: 'fracoes', href: 'modulos/fracoes.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect x="4" y="6" width="28" height="6" rx="2" fill="currentColor"/><rect x="4" y="15" width="13" height="6" rx="2" fill="currentColor" fill-opacity="0.7"/><rect x="19" y="15" width="13" height="6" rx="2" fill="currentColor" fill-opacity="0.35"/><rect x="4" y="24" width="8" height="6" rx="2" fill="currentColor" fill-opacity="0.55"/><rect x="14" y="24" width="8" height="6" rx="2" fill="currentColor" fill-opacity="0.55"/><rect x="24" y="24" width="8" height="6" rx="2" fill="currentColor" fill-opacity="0.25"/></svg>' },
+        { id: 'decimais', href: 'modulos/decimais.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><circle cx="13" cy="14" r="7" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2"/><circle cx="23" cy="16" r="6" fill="currentColor" fill-opacity="0.45" stroke="currentColor" stroke-width="2"/><line x1="4" y1="28" x2="32" y2="28" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="28" r="2.5" fill="currentColor"/></svg>' },
+        { id: 'padroes', href: 'modulos/padroes.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><circle cx="9" cy="18" r="4.5" fill="currentColor"/><rect x="16" y="13.5" width="9" height="9" rx="2" fill="currentColor" fill-opacity="0.65"/><polygon points="31,13 35,22.5 27,22.5" fill="currentColor" fill-opacity="0.35"/></svg>' },
+        { id: 'geometria', href: 'modulos/geometria.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect x="6" y="6" width="11" height="11" rx="2" fill="currentColor" fill-opacity="0.7"/><rect x="19" y="6" width="11" height="11" rx="2" fill="currentColor" fill-opacity="0.3"/><rect x="6" y="19" width="11" height="11" rx="2" fill="currentColor" fill-opacity="0.3"/><line x1="18" y1="4" x2="18" y2="32" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/></svg>' },
+        { id: 'medidas', href: 'modulos/medidas.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><circle cx="15" cy="15" r="9" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2"/><line x1="15" y1="15" x2="15" y2="10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><line x1="15" y1="15" x2="20" y2="15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="6" y="27" width="24" height="5" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>' },
+        { id: 'graficos', href: 'modulos/graficos.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect x="5" y="20" width="6" height="10" rx="1.5" fill="currentColor" fill-opacity="0.5"/><rect x="14" y="12" width="6" height="18" rx="1.5" fill="currentColor" fill-opacity="0.8"/><rect x="23" y="6" width="6" height="24" rx="1.5" fill="currentColor"/></svg>' }
+      ];
+
+      const EF2_MODULES = [
+        { id: 'negativos', href: 'modulos/negativos.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect x="9" y="4" width="18" height="28" rx="3" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2"/><line x1="9" y1="18" x2="27" y2="18" stroke="currentColor" stroke-width="2.5"/><path d="M18 8L22 13H14L18 8Z" fill="currentColor"/><path d="M18 28L14 23H22L18 28Z" fill="currentColor"/></svg>' },
+        { id: 'balanca', href: 'modulos/balanca.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><line x1="18" y1="7" x2="18" y2="29" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><line x1="11" y1="29" x2="25" y2="29" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><line x1="6" y1="12" x2="30" y2="12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M6 12L3 20H11L8 12" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M28 12L25 20H33L30 12" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>' },
+        { id: 'porcentagem', href: 'modulos/porcentagem.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect x="5" y="5" width="26" height="26" rx="3" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="13" height="13" fill="currentColor" fill-opacity="0.45"/><line x1="18" y1="5" x2="18" y2="31" stroke="currentColor" stroke-width="1.5"/><line x1="5" y1="18" x2="31" y2="18" stroke="currentColor" stroke-width="1.5"/></svg>' },
+        { id: 'proporcao', href: 'modulos/proporcao.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect x="4" y="9" width="18" height="7" rx="2" fill="currentColor"/><rect x="4" y="20" width="28" height="7" rx="2" fill="currentColor" fill-opacity="0.5"/></svg>' },
+        { id: 'potencias', href: 'modulos/potencias.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect x="6" y="10" width="16" height="16" rx="2" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="2"/><rect x="14" y="6" width="16" height="16" rx="2" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2"/></svg>' },
+        { id: 'angulos', href: 'modulos/angulos.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><path d="M6 27L30 27" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 27L24 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 27A10 10 0 0 0 13 20" stroke="currentColor" stroke-width="2"/></svg>' },
+        { id: 'pitagoras', href: 'modulos/pitagoras.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><polygon points="9,27 27,27 9,9" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><rect x="9" y="22" width="5" height="5" stroke="currentColor" stroke-width="1.6"/></svg>' },
+        { id: 'cartesiano', href: 'modulos/cartesiano.html', ready: false, icon: '<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><line x1="18" y1="4" x2="18" y2="32" stroke="currentColor" stroke-width="1.8"/><line x1="4" y1="18" x2="32" y2="18" stroke="currentColor" stroke-width="1.8"/><line x1="7" y1="27" x2="29" y2="9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="22" r="2.6" fill="currentColor"/><circle cx="24" cy="13" r="2.6" fill="currentColor"/></svg>' }
+      ];
+
+      const langSlot = document.getElementById('portal-lang-slot');
+      langSlot.appendChild(window.MatbenUI.createLangSwitch());
+
+      const gridEf1 = document.getElementById('grid-ef1');
+      const gridEf2 = document.getElementById('grid-ef2');
+      const overallText = document.getElementById('overall-progress-text');
+      const overallBar = document.getElementById('overall-progress-bar');
+      const overallFill = document.getElementById('overall-progress-fill');
+      const ef1Text = document.getElementById('ef1-progress-text');
+      const ef1Bar = document.getElementById('ef1-progress-bar');
+      const ef1Fill = document.getElementById('ef1-progress-fill');
+      const ef2Text = document.getElementById('ef2-progress-text');
+      const ef2Bar = document.getElementById('ef2-progress-bar');
+      const ef2Fill = document.getElementById('ef2-progress-fill');
       const resetBtn = document.getElementById('btn-reset-progress');
       const feedbackBanner = document.getElementById('portal-feedback');
+      const tabEf1 = document.getElementById('tab-ef1');
+      const tabEf2 = document.getElementById('tab-ef2');
+      const panelEf1 = document.getElementById('panel-ef1');
+      const panelEf2 = document.getElementById('panel-ef2');
 
-      function renderPortalProgress() {
-        const progress = window.MathLabStorage.loadProgress();
-        const overall = window.MathLabStorage.getOverallStats(progress);
-        progressText.textContent = `${overall.completed} de ${overall.total} desafios (${overall.percent}%)`;
-        progressBar.setAttribute('aria-valuenow', String(overall.percent));
-        progressFill.style.width = `${overall.percent}%`;
+      function buildModuleCard(mod, progress) {
+        const t = window.MatbenI18n.t;
+        const stats = window.MatbenStorage.getModuleStats(mod.id, progress);
 
-        window.MathLabStorage.MODULE_IDS.forEach((moduleId) => {
-          const stats = window.MathLabStorage.getModuleStats(moduleId, progress);
-          const badge = document.querySelector(`[data-progress-badge="${moduleId}"]`);
-          if (badge) {
-            badge.textContent = `${stats.completed}/${stats.total} desafios`;
-            badge.classList.toggle('is-complete', stats.completed === stats.total);
+        const article = document.createElement('article');
+        article.className = 'module-card' + (mod.ready ? '' : ' is-coming-soon');
+        article.dataset.module = mod.id;
+
+        const top = document.createElement('div');
+        top.className = 'module-card-top';
+
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'module-icon';
+        iconWrap.setAttribute('aria-hidden', 'true');
+        iconWrap.innerHTML = mod.icon;
+
+        const badge = document.createElement('span');
+        badge.className = 'module-badge';
+        if (!mod.ready) {
+          badge.classList.add('is-soon');
+          badge.textContent = t('card.comingSoon');
+        } else {
+          badge.textContent = t('progress.moduleBadge', {
+            completed: stats.completed,
+            total: stats.total
+          });
+          if (stats.completed === stats.total) {
+            badge.classList.add('is-complete');
           }
+        }
+        top.append(iconWrap, badge);
 
-          const dotsWrap = document.querySelector(`[data-dots="${moduleId}"]`);
-          if (dotsWrap) {
-            const dots = dotsWrap.querySelectorAll('.challenge-dot');
-            dots.forEach((dot) => {
-              const num = Number(dot.dataset.dot);
-              const done = stats.completedChallenges.includes(num);
-              dot.classList.toggle('is-done', done);
-              dot.textContent = done ? '✓' : String(num);
-            });
-          }
-        });
+        const body = document.createElement('div');
+        body.className = 'module-card-body';
+        const title = document.createElement('h3');
+        title.className = 'module-card-title';
+        title.textContent = t(`mod.${mod.id}.title`);
+        const desc = document.createElement('p');
+        desc.className = 'module-card-desc';
+        desc.textContent = t(`mod.${mod.id}.desc`);
+        body.append(title, desc);
+
+        const footer = document.createElement('div');
+        footer.className = 'module-card-footer';
+
+        const dotsWrap = document.createElement('div');
+        dotsWrap.className = 'challenge-dots';
+        dotsWrap.setAttribute('aria-label', t('card.challengesAria'));
+        for (let num = 1; num <= 3; num++) {
+          const dot = document.createElement('span');
+          const done = stats.completedChallenges.includes(num);
+          dot.className = 'challenge-dot' + (done ? ' is-done' : '');
+          dot.textContent = done ? '✓' : String(num);
+          dotsWrap.appendChild(dot);
+        }
+
+        if (mod.ready) {
+          const link = document.createElement('a');
+          link.href = mod.href;
+          link.className = 'btn module-cta';
+          link.textContent = t('card.explore');
+          footer.append(dotsWrap, link);
+        } else {
+          const soonBtn = document.createElement('button');
+          soonBtn.type = 'button';
+          soonBtn.disabled = true;
+          soonBtn.className = 'btn module-cta-soon';
+          soonBtn.textContent = t('card.comingSoon');
+          footer.append(dotsWrap, soonBtn);
+        }
+
+        article.append(top, body, footer);
+        return article;
       }
 
+      function renderPortal() {
+        const t = window.MatbenI18n.t;
+        const progress = window.MatbenStorage.loadProgress();
+        const overall = window.MatbenStorage.getOverallStats(progress);
+        const ef1 = window.MatbenStorage.getCycleStats('ef1', progress);
+        const ef2 = window.MatbenStorage.getCycleStats('ef2', progress);
+
+        overallText.textContent = t('progress.overallCount', overall);
+        overallBar.setAttribute('aria-valuenow', String(overall.percent));
+        overallFill.style.width = `${overall.percent}%`;
+
+        ef1Text.textContent = t('progress.cycleCount', ef1);
+        ef1Bar.setAttribute('aria-valuenow', String(ef1.percent));
+        ef1Fill.style.width = `${ef1.percent}%`;
+
+        ef2Text.textContent = t('progress.cycleCount', ef2);
+        ef2Bar.setAttribute('aria-valuenow', String(ef2.percent));
+        ef2Fill.style.width = `${ef2.percent}%`;
+
+        gridEf1.innerHTML = '';
+        EF1_MODULES.forEach((mod) => gridEf1.appendChild(buildModuleCard(mod, progress)));
+
+        gridEf2.innerHTML = '';
+        EF2_MODULES.forEach((mod) => gridEf2.appendChild(buildModuleCard(mod, progress)));
+      }
+
+      function selectCycle(cycle) {
+        const isEf1 = cycle === 'ef1';
+        tabEf1.classList.toggle('is-active', isEf1);
+        tabEf1.setAttribute('aria-selected', String(isEf1));
+        panelEf1.hidden = !isEf1;
+
+        tabEf2.classList.toggle('is-active', !isEf1);
+        tabEf2.setAttribute('aria-selected', String(!isEf1));
+        panelEf2.hidden = isEf1;
+      }
+
+      tabEf1.addEventListener('click', () => selectCycle('ef1'));
+      tabEf2.addEventListener('click', () => selectCycle('ef2'));
+
       resetBtn.addEventListener('click', () => {
-        window.MathLabUI.showConfirmModal({
-          title: 'Resetar todo o progresso?',
-          message: 'Todos os desafios concluídos voltarão para o início para você praticar novamente.',
-          confirmLabel: 'Sim, resetar',
-          cancelLabel: 'Cancelar',
+        const t = window.MatbenI18n.t;
+        window.MatbenUI.showConfirmModal({
+          title: t('progress.resetModalTitle'),
+          message: t('progress.resetModalMsg'),
+          confirmLabel: t('progress.resetModalConfirm'),
+          cancelLabel: t('progress.resetModalCancel'),
           confirmClass: 'btn-danger-soft',
           onConfirm: () => {
-            window.MathLabStorage.resetProgress();
-            renderPortalProgress();
-            window.MathLabUI.setFeedback(feedbackBanner, {
+            window.MatbenStorage.resetProgress();
+            renderPortal();
+            window.MatbenUI.setFeedback(feedbackBanner, {
               type: 'info',
-              message: 'Progresso zerado. Você já pode começar as trilhas novamente!'
+              message: t('progress.resetDone')
             });
           }
         });
       });
 
-      window.addEventListener('pageshow', renderPortalProgress);
-      renderPortalProgress();
+      window.MatbenI18n.onLangChange(() => {
+        renderPortal();
+      });
+
+      window.addEventListener('pageshow', () => {
+        window.MatbenI18n.applyTranslations();
+        renderPortal();
+      });
+
+      window.MatbenI18n.applyTranslations();
+      renderPortal();
     })();
   </script>
-  <script data-goatcounter="https://bens2i.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

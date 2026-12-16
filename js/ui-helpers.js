@@ -1,11 +1,19 @@
 /**
- * ui-helpers.js — Componentes compartilhados de UI, feedback não-punitivo,
- * cabeçalho de módulo, controle de desafios e modal interno (sem alert/confirm).
+ * ui-helpers.js — Componentes compartilhados de UI do Matben:
+ * chave PT | EN, cabeçalho de módulo, feedback não-punitivo,
+ * controlador de desafios e modal interno (sem alert/confirm/prompt).
  */
 (function (global) {
   'use strict';
 
   let activeModalCleanup = null;
+
+  function tr(key, params) {
+    if (global.MatbenI18n && typeof global.MatbenI18n.t === 'function') {
+      return global.MatbenI18n.t(key, params);
+    }
+    return key;
+  }
 
   function createElement(tag, className, textContent) {
     const el = document.createElement(tag);
@@ -36,15 +44,53 @@
   }
 
   /**
+   * Cria o alternador instantâneo de idioma PT | EN (área de toque >= 44x44px)
+   */
+  function createLangSwitch() {
+    const group = createElement('div', 'lang-switch');
+    group.setAttribute('role', 'group');
+    group.setAttribute('data-i18n-aria', 'lang.switchAria');
+    group.setAttribute('aria-label', tr('lang.switchAria'));
+
+    const current = global.MatbenI18n ? global.MatbenI18n.getLang() : 'pt';
+
+    const ptBtn = createElement('button', 'lang-btn', 'PT');
+    ptBtn.type = 'button';
+    ptBtn.setAttribute('data-lang-btn', 'pt');
+    ptBtn.setAttribute('data-i18n-title', 'lang.ptLabel');
+    ptBtn.setAttribute('aria-pressed', String(current === 'pt'));
+    if (current === 'pt') ptBtn.classList.add('is-active');
+    ptBtn.addEventListener('click', () => {
+      if (global.MatbenI18n) global.MatbenI18n.setLang('pt');
+    });
+
+    const divider = createElement('span', 'lang-divider', '|');
+    divider.setAttribute('aria-hidden', 'true');
+
+    const enBtn = createElement('button', 'lang-btn', 'EN');
+    enBtn.type = 'button';
+    enBtn.setAttribute('data-lang-btn', 'en');
+    enBtn.setAttribute('data-i18n-title', 'lang.enLabel');
+    enBtn.setAttribute('aria-pressed', String(current === 'en'));
+    if (current === 'en') enBtn.classList.add('is-active');
+    enBtn.addEventListener('click', () => {
+      if (global.MatbenI18n) global.MatbenI18n.setLang('en');
+    });
+
+    group.append(ptBtn, divider, enBtn);
+    return group;
+  }
+
+  /**
    * Modal interno de confirmação (substitui confirm() nativo)
    * Com cleanup de listeners, focus trap e restauração de foco.
    */
   function showConfirmModal(options) {
     const {
-      title = 'Confirmar ação',
+      title = tr('ui.confirmTitle'),
       message = '',
-      confirmLabel = 'Confirmar',
-      cancelLabel = 'Cancelar',
+      confirmLabel = tr('ui.confirmOk'),
+      cancelLabel = tr('ui.confirmCancel'),
       confirmClass = 'btn-primary',
       onConfirm = null,
       onCancel = null
@@ -57,14 +103,14 @@
     const previousFocus = document.activeElement;
 
     const backdrop = createElement('div', 'modal-backdrop');
-    backdrop.id = 'mathlab-modal-backdrop';
+    backdrop.id = 'matben-modal-backdrop';
     backdrop.setAttribute('role', 'dialog');
     backdrop.setAttribute('aria-modal', 'true');
-    backdrop.setAttribute('aria-labelledby', 'mathlab-modal-title');
+    backdrop.setAttribute('aria-labelledby', 'matben-modal-title');
 
     const dialog = createElement('div', 'modal-dialog');
     const titleEl = createElement('h2', 'modal-title', title);
-    titleEl.id = 'mathlab-modal-title';
+    titleEl.id = 'matben-modal-title';
 
     const msgEl = createElement('p', 'modal-message', message);
 
@@ -169,11 +215,17 @@
   }
 
   /**
-   * Renderiza o cabeçalho padrão de cada módulo com botão voltar e progresso
+   * Renderiza o cabeçalho padrão Matben de cada módulo com botão voltar, progresso e chave PT | EN
    */
   function renderModuleHeader(container, config) {
     if (!container) return null;
-    const { moduleId, title, subtitle = '' } = config;
+    const {
+      moduleId,
+      titleKey = '',
+      subtitleKey = '',
+      title = '',
+      subtitle = ''
+    } = config;
 
     container.innerHTML = '';
     const bar = createElement('header', 'module-topbar');
@@ -181,43 +233,77 @@
     const left = createElement('div', 'module-topbar-left');
     const backLink = createElement('a', 'btn btn-secondary');
     backLink.href = '../index.html';
-    backLink.setAttribute('aria-label', 'Voltar para o mapa de trilhas');
-    backLink.append(createArrowLeftIcon(), createElement('span', '', 'Trilhas'));
+    backLink.setAttribute('data-i18n-aria', 'nav.backAria');
+    backLink.setAttribute('aria-label', tr('nav.backAria'));
+    const backText = createElement('span', '', tr('nav.back'));
+    backText.setAttribute('data-i18n', 'nav.back');
+    backLink.append(createArrowLeftIcon(), backText);
 
-    const titleWrap = createElement('div');
-    const h1 = createElement('h1', 'module-topbar-title', title);
-    titleWrap.appendChild(h1);
-    if (subtitle) {
-      const sub = createElement('p', 'module-topbar-sub', subtitle);
+    const titleWrap = createElement('div', 'module-topbar-titles');
+    const brandPill = createElement('span', 'module-brand-pill', 'Matben');
+    const h1 = createElement('h1', 'module-topbar-title', titleKey ? tr(titleKey) : title);
+    if (titleKey) h1.setAttribute('data-i18n', titleKey);
+
+    const titleRow = createElement('div', 'module-topbar-titlerow');
+    titleRow.append(brandPill, h1);
+    titleWrap.appendChild(titleRow);
+
+    if (subtitleKey || subtitle) {
+      const sub = createElement('p', 'module-topbar-sub', subtitleKey ? tr(subtitleKey) : subtitle);
+      if (subtitleKey) sub.setAttribute('data-i18n', subtitleKey);
       titleWrap.appendChild(sub);
     }
 
     left.append(backLink, titleWrap);
 
+    const right = createElement('div', 'module-topbar-right');
     const progressPill = createElement('div', 'module-topbar-progress');
     progressPill.setAttribute('aria-live', 'polite');
 
+    const langSwitch = createLangSwitch();
+    right.append(progressPill, langSwitch);
+
     function updateProgress() {
-      if (!global.MathLabStorage) return;
-      const stats = global.MathLabStorage.getModuleStats(moduleId);
-      progressPill.textContent = `${stats.completed}/${stats.total} desafios`;
+      if (!global.MatbenStorage) return;
+      const stats = global.MatbenStorage.getModuleStats(moduleId);
+      progressPill.textContent = tr('progress.moduleBadge', {
+        completed: stats.completed,
+        total: stats.total
+      });
+    }
+
+    function updateDocTitle() {
+      const resolvedTitle = titleKey ? tr(titleKey) : title;
+      if (resolvedTitle) {
+        document.title = `Matben — ${resolvedTitle}`;
+      }
     }
 
     updateProgress();
-    bar.append(left, progressPill);
+    updateDocTitle();
+
+    if (global.MatbenI18n) {
+      global.MatbenI18n.onLangChange(() => {
+        updateProgress();
+        updateDocTitle();
+      });
+    }
+
+    bar.append(left, right);
     container.appendChild(bar);
 
     return { updateProgress };
   }
 
   /**
-   * Controlador de Modo Livre + 3 Desafios Guiados para os módulos
+   * Controlador bilíngue de Modo Livre + 3 Desafios Guiados para os módulos
    */
   function createChallengeController(config) {
     const {
       moduleId,
       container,
-      freeInstruction = 'Explore livremente as peças e observe a expressão mudar em tempo real.',
+      freeInstructionKey = 'ui.defaultFreeInstruction',
+      freeInstruction = '',
       challenges = [],
       onModeChange = null,
       onHeaderUpdate = null
@@ -225,16 +311,18 @@
 
     let currentMode = 'free'; // 'free' ou número 1..3
     let completedInSession = false;
+    let lastFeedbackState = null;
 
     container.innerHTML = '';
     const wrapper = createElement('section', 'challenge-bar');
-    wrapper.setAttribute('aria-label', 'Modos e desafios do módulo');
+    wrapper.setAttribute('data-i18n-aria', 'ui.modesAria');
+    wrapper.setAttribute('aria-label', tr('ui.modesAria'));
 
     const tabsRow = createElement('div', 'mode-tabs');
     tabsRow.setAttribute('role', 'tablist');
 
     const promptRow = createElement('div', 'challenge-prompt-row');
-    const instructionEl = createElement('p', 'challenge-instruction', freeInstruction);
+    const instructionEl = createElement('p', 'challenge-instruction', '');
     promptRow.appendChild(instructionEl);
 
     const feedbackEl = createElement('div', 'feedback-banner');
@@ -245,14 +333,30 @@
     wrapper.append(tabsRow, promptRow, feedbackEl);
     container.appendChild(wrapper);
 
+    function getInstructionText(mode) {
+      if (mode === 'free') {
+        return freeInstruction || tr(freeInstructionKey);
+      }
+      const ch = challenges.find((c, i) => (c.id || i + 1) === mode);
+      if (!ch) return '';
+      if (ch.instructionKey) return tr(ch.instructionKey, ch.instructionParams);
+      if (typeof ch.getInstruction === 'function') return ch.getInstruction();
+      return ch.instruction || '';
+    }
+
+    function renderInstruction() {
+      instructionEl.textContent = getInstructionText(currentMode);
+    }
+
     function renderTabs() {
       tabsRow.innerHTML = '';
-      const stats = global.MathLabStorage
-        ? global.MathLabStorage.getModuleStats(moduleId)
+      const stats = global.MatbenStorage
+        ? global.MatbenStorage.getModuleStats(moduleId)
         : { completedChallenges: [] };
 
-      const freeBtn = createElement('button', 'mode-tab', 'Modo Livre');
+      const freeBtn = createElement('button', 'mode-tab', tr('ui.freeMode'));
       freeBtn.type = 'button';
+      freeBtn.dataset.mode = 'free';
       freeBtn.setAttribute('role', 'tab');
       freeBtn.setAttribute('aria-selected', String(currentMode === 'free'));
       if (currentMode === 'free') freeBtn.classList.add('is-active');
@@ -262,7 +366,9 @@
       challenges.forEach((ch, idx) => {
         const num = ch.id || idx + 1;
         const isDone = stats.completedChallenges.includes(num);
-        const label = isDone ? `Desafio ${num} ✓` : `Desafio ${num}`;
+        const label = isDone
+          ? tr('ui.challengeTabDone', { num })
+          : tr('ui.challengeTab', { num });
         const btn = createElement('button', 'mode-tab', label);
         btn.type = 'button';
         btn.dataset.challenge = String(num);
@@ -278,16 +384,11 @@
     function selectMode(mode) {
       currentMode = mode;
       completedInSession = false;
+      lastFeedbackState = null;
       setFeedback(feedbackEl, null);
-
-      if (mode === 'free') {
-        instructionEl.textContent = freeInstruction;
-      } else {
-        const ch = challenges.find((c, i) => (c.id || i + 1) === mode);
-        instructionEl.textContent = ch ? ch.instruction : '';
-      }
-
+      renderInstruction();
       renderTabs();
+
       if (typeof onModeChange === 'function') {
         const activeChallenge = mode === 'free'
           ? null
@@ -298,12 +399,14 @@
 
     function showHint(message) {
       if (completedInSession) return;
-      setFeedback(feedbackEl, { type: 'hint', message });
+      lastFeedbackState = { type: 'hint', message };
+      setFeedback(feedbackEl, lastFeedbackState);
     }
 
     function showInfo(message) {
       if (completedInSession) return;
-      setFeedback(feedbackEl, { type: 'info', message });
+      lastFeedbackState = { type: 'info', message };
+      setFeedback(feedbackEl, lastFeedbackState);
     }
 
     function clearFeedback(force) {
@@ -312,6 +415,7 @@
       } else if (completedInSession) {
         return;
       }
+      lastFeedbackState = null;
       setFeedback(feedbackEl, null);
     }
 
@@ -320,8 +424,8 @@
       const num = currentMode;
       completedInSession = true;
 
-      if (global.MathLabStorage) {
-        global.MathLabStorage.completeChallenge(moduleId, num);
+      if (global.MatbenStorage) {
+        global.MatbenStorage.completeChallenge(moduleId, num);
       }
 
       renderTabs();
@@ -330,14 +434,39 @@
       }
 
       const nextNum = num < challenges.length ? num + 1 : null;
+      const msg = successMessage || tr('ui.defaultSuccess', { num });
+      lastFeedbackState = {
+        type: 'success',
+        num,
+        nextNum,
+        customMsg: successMessage || null
+      };
+
       setFeedback(feedbackEl, {
         type: 'success',
-        message: successMessage || `Muito bem! Você concluiu o Desafio ${num}!`,
-        actionLabel: nextNum ? `Ir para o Desafio ${nextNum}` : 'Voltar ao Modo Livre',
+        message: msg,
+        actionLabel: nextNum ? tr('ui.nextChallenge', { num: nextNum }) : tr('ui.backToFree'),
         onAction: () => selectMode(nextNum || 'free')
       });
     }
 
+    if (global.MatbenI18n) {
+      global.MatbenI18n.onLangChange(() => {
+        renderTabs();
+        renderInstruction();
+        if (lastFeedbackState && lastFeedbackState.type === 'success') {
+          const { num, nextNum } = lastFeedbackState;
+          setFeedback(feedbackEl, {
+            type: 'success',
+            message: tr('ui.defaultSuccess', { num }),
+            actionLabel: nextNum ? tr('ui.nextChallenge', { num: nextNum }) : tr('ui.backToFree'),
+            onAction: () => selectMode(nextNum || 'free')
+          });
+        }
+      });
+    }
+
+    renderInstruction();
     renderTabs();
 
     return {
@@ -351,11 +480,15 @@
     };
   }
 
-  global.MathLabUI = {
+  const api = {
     createElement,
+    createLangSwitch,
     showConfirmModal,
     setFeedback,
     renderModuleHeader,
     createChallengeController
   };
+
+  global.MatbenUI = api;
+  global.MathLabUI = api;
 })(window);

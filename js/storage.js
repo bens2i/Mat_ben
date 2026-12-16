@@ -1,13 +1,40 @@
 /**
  * storage.js — Persistência padronizada e resiliente no localStorage
- * Chave única: mathlab_progress_v1
+ * Chaves: matben_progress_v1 e matben_lang_v1
  */
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'mathlab_progress_v1';
-  const MODULE_IDS = ['base10', 'multiplicacao', 'fracoes', 'negativos', 'balanca'];
+  const STORAGE_KEY = 'matben_progress_v1';
+  const LANG_KEY = 'matben_lang_v1';
   const DEFAULT_TOTAL = 3;
+  const SUPPORTED_LANGS = ['pt', 'en'];
+
+  const EF1_MODULE_IDS = [
+    'dezena',
+    'base10',
+    'multiplicacao',
+    'divisao',
+    'fracoes',
+    'decimais',
+    'padroes',
+    'geometria',
+    'medidas',
+    'graficos'
+  ];
+
+  const EF2_MODULE_IDS = [
+    'negativos',
+    'balanca',
+    'porcentagem',
+    'proporcao',
+    'potencias',
+    'angulos',
+    'pitagoras',
+    'cartesiano'
+  ];
+
+  const MODULE_IDS = EF1_MODULE_IDS.concat(EF2_MODULE_IDS);
 
   function getDefaultProgress() {
     const base = {};
@@ -53,7 +80,7 @@
       global.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       return true;
     } catch (err) {
-      console.warn('[MathLabStorage] Não foi possível salvar progresso no localStorage:', err);
+      console.warn('[MatbenStorage] Não foi possível salvar progresso no localStorage:', err);
       return false;
     }
   }
@@ -65,7 +92,7 @@
     try {
       raw = global.localStorage.getItem(STORAGE_KEY);
     } catch (err) {
-      console.warn('[MathLabStorage] localStorage indisponível. Usando estado padrão em memória.', err);
+      console.warn('[MatbenStorage] localStorage indisponível. Usando estado padrão em memória.', err);
       return defaults;
     }
 
@@ -95,13 +122,13 @@
       }
 
       if (hadInvalidField) {
-        console.warn('[MathLabStorage] Dados parciais ou inválidos encontrados em mathlab_progress_v1. Restaurando schema padrão.');
+        console.warn('[MatbenStorage] Dados parciais ou inválidos em matben_progress_v1. Restaurando schema padrão.');
         safeWrite(normalized);
       }
 
       return normalized;
     } catch (err) {
-      console.warn('[MathLabStorage] JSON corrompido em mathlab_progress_v1. Restaurando schema padrão.', err);
+      console.warn('[MatbenStorage] JSON corrompido em matben_progress_v1. Restaurando schema padrão.', err);
       safeWrite(defaults);
       return defaults;
     }
@@ -123,12 +150,12 @@
 
   function completeChallenge(moduleId, challengeNumber) {
     if (!MODULE_IDS.includes(moduleId)) {
-      console.warn('[MathLabStorage] Módulo desconhecido:', moduleId);
+      console.warn('[MatbenStorage] Módulo desconhecido:', moduleId);
       return loadProgress();
     }
     const num = Number(challengeNumber);
     if (!Number.isInteger(num) || num < 1 || num > DEFAULT_TOTAL) {
-      console.warn('[MathLabStorage] Número de desafio inválido:', challengeNumber);
+      console.warn('[MatbenStorage] Número de desafio inválido:', challengeNumber);
       return loadProgress();
     }
 
@@ -162,18 +189,28 @@
     };
   }
 
-  function getOverallStats(cachedProgress) {
+  function getStatsForList(ids, cachedProgress) {
     const progress = cachedProgress || loadProgress();
     let completed = 0;
     let total = 0;
 
-    for (const id of MODULE_IDS) {
-      completed += progress[id].completedChallenges.length;
-      total += progress[id].total;
+    for (const id of ids) {
+      const entry = progress[id] || { completedChallenges: [], total: DEFAULT_TOTAL };
+      completed += entry.completedChallenges.length;
+      total += entry.total || DEFAULT_TOTAL;
     }
 
     const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
     return { completed, total, percent };
+  }
+
+  function getCycleStats(cycle, cachedProgress) {
+    const ids = cycle === 'ef2' ? EF2_MODULE_IDS : EF1_MODULE_IDS;
+    return getStatsForList(ids, cachedProgress);
+  }
+
+  function getOverallStats(cachedProgress) {
+    return getStatsForList(MODULE_IDS, cachedProgress);
   }
 
   function resetProgress() {
@@ -182,16 +219,55 @@
     return defaults;
   }
 
-  global.MathLabStorage = {
+  function loadLang() {
+    try {
+      const stored = global.localStorage.getItem(LANG_KEY);
+      if (stored === null) {
+        saveLang('pt');
+        return 'pt';
+      }
+      if (SUPPORTED_LANGS.includes(stored)) {
+        return stored;
+      }
+      console.warn('[MatbenStorage] Idioma inválido em matben_lang_v1. Restaurando padrão "pt".');
+      saveLang('pt');
+      return 'pt';
+    } catch (err) {
+      console.warn('[MatbenStorage] localStorage indisponível para idioma. Usando "pt".', err);
+      return 'pt';
+    }
+  }
+
+  function saveLang(lang) {
+    const valid = SUPPORTED_LANGS.includes(lang) ? lang : 'pt';
+    try {
+      global.localStorage.setItem(LANG_KEY, valid);
+      return true;
+    } catch (err) {
+      console.warn('[MatbenStorage] Não foi possível salvar idioma em matben_lang_v1:', err);
+      return false;
+    }
+  }
+
+  const api = {
     STORAGE_KEY,
+    LANG_KEY,
     MODULE_IDS: MODULE_IDS.slice(),
+    EF1_MODULE_IDS: EF1_MODULE_IDS.slice(),
+    EF2_MODULE_IDS: EF2_MODULE_IDS.slice(),
     getDefaultProgress,
     loadProgress,
     saveProgress,
     completeChallenge,
     isChallengeCompleted,
     getModuleStats,
+    getCycleStats,
     getOverallStats,
-    resetProgress
+    resetProgress,
+    loadLang,
+    saveLang
   };
+
+  global.MatbenStorage = api;
+  global.MathLabStorage = api;
 })(window);
