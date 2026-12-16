@@ -1,23 +1,24 @@
 /**
- * mod-fracoes.js — Módulo 3: Barras de Frações
- * Barra inteira (1), 2 trilhos magnéticos (A e B), peças 1/2..1/12 com cores fixas,
- * subdivisão, arraste via Pointer Events e comparação de equivalência com Math.abs(a - b) < 1e-6.
+ * mod-fracoes.js — Módulo 5: Barras de Frações (Bilíngue Matben)
+ * Barra inteira (1), 2 trilhos magnéticos (A e B), peças 1/2..1/10 com cores fixas,
+ * subdivisão, arraste via Pointer Events e equivalência com Math.abs(a - b) < 1e-6.
  */
 (function () {
   'use strict';
 
   const MODULE_ID = 'fracoes';
   const EPS = 1e-6;
-  const DENOMINATORS = [2, 3, 4, 6, 8, 10, 12];
+  const DENOMINATORS = [2, 3, 4, 5, 6, 8, 10];
+  const t = (key, params) => window.MatbenI18n.t(key, params);
 
   const COLORS = {
     2: '#2563EB',
     3: '#0E7490',
     4: '#047857',
+    5: '#C2410C',
     6: '#7C3AED',
     8: '#B45309',
-    10: '#BE185D',
-    12: '#4F46E5'
+    10: '#BE185D'
   };
 
   function approxEqual(a, b) {
@@ -28,9 +29,9 @@
     let x = Math.abs(a);
     let y = Math.abs(b);
     while (y !== 0) {
-      const t = y;
+      const tmp = y;
       y = x % y;
-      x = t;
+      x = tmp;
     }
     return x || 1;
   }
@@ -46,13 +47,9 @@
   function sumPiecesExact(pieces) {
     if (pieces.length === 0) return { num: 0, den: 1 };
     let commonDen = 1;
-    for (const d of pieces) {
-      commonDen = lcm(commonDen, d);
-    }
+    for (const d of pieces) commonDen = lcm(commonDen, d);
     let num = 0;
-    for (const d of pieces) {
-      num += commonDen / d;
-    }
+    for (const d of pieces) num += commonDen / d;
     const g = gcd(num, commonDen);
     return { num: num / g, den: commonDen / g };
   }
@@ -74,27 +71,22 @@
   const CHALLENGES = [
     {
       id: 1,
-      instruction: 'Desafio 1: Complete exatamente 1 inteiro no Trilho A usando apenas peças de 1/4.',
+      instructionKey: 'fracoes.c1',
       initial: { A: [], B: [], selected: 'A', lockA: false },
       check: (s) => {
         const sumA = sumPiecesFloat(s.rails.A);
         return s.rails.A.length > 0 && s.rails.A.every((d) => d === 4) && approxEqual(sumA, 1);
       },
       hint: (s) => {
-        if (s.rails.A.some((d) => d !== 4)) {
-          return 'Use apenas peças de 1/4 no Trilho A. Toque nas outras peças para removê-las.';
-        }
-        const sumA = sumPiecesFloat(s.rails.A);
-        if (sumA < 1 - EPS) {
-          return `Você colocou ${s.rails.A.length}/4 no Trilho A. Ainda cabe mais para completar 1 inteiro!`;
-        }
-        return 'Passou de 1 inteiro! Toque em uma peça do Trilho A para remover a sobra.';
+        if (s.rails.A.some((d) => d !== 4)) return t('fracoes.hint1Only4');
+        if (sumPiecesFloat(s.rails.A) < 1 - EPS) return t('fracoes.hint1More', { n: s.rails.A.length });
+        return t('fracoes.hint1Over');
       },
-      successMessage: 'Perfeito! 4 peças de 1/4 completam exatamente 1 inteiro (4/4 = 1)!'
+      successKey: 'fracoes.success1'
     },
     {
       id: 2,
-      instruction: 'Desafio 2: O Trilho A tem 1/2. Monte uma fração equivalente no Trilho B sem usar 1/2.',
+      instructionKey: 'fracoes.c2',
       initial: { A: [2], B: [], selected: 'B', lockA: true },
       check: (s) => {
         const sumA = sumPiecesFloat(s.rails.A);
@@ -102,20 +94,15 @@
         return s.rails.B.length >= 2 && !s.rails.B.includes(2) && approxEqual(sumA, sumB);
       },
       hint: (s) => {
-        if (s.rails.B.includes(2)) {
-          return 'Tente montar a mesma largura de 1/2 usando peças menores (como 1/4, 1/6 ou 1/8)!';
-        }
-        const sumB = sumPiecesFloat(s.rails.B);
-        if (sumB < 0.5 - EPS) {
-          return 'A barra do Trilho B ainda está menor que 1/2. Encaixe mais peças!';
-        }
-        return 'A barra do Trilho B passou da largura de 1/2. Toque em uma peça para ajustar.';
+        if (s.rails.B.includes(2)) return t('fracoes.hint2NoHalf');
+        if (sumPiecesFloat(s.rails.B) < 0.5 - EPS) return t('fracoes.hint2Less');
+        return t('fracoes.hint2More');
       },
-      successMessage: 'Demais! Mesmo com pedaços menores, a largura ficou igual a 1/2 — são frações equivalentes!'
+      successKey: 'fracoes.success2'
     },
     {
       id: 3,
-      instruction: 'Desafio 3: No Trilho A, forme exatamente 3/4 juntando peças de tamanhos diferentes (ex: 1/2 + 1/4).',
+      instructionKey: 'fracoes.c3',
       initial: { A: [], B: [], selected: 'A', lockA: false },
       check: (s) => {
         const sumA = sumPiecesFloat(s.rails.A);
@@ -125,36 +112,30 @@
       hint: (s) => {
         const sumA = sumPiecesFloat(s.rails.A);
         const distinct = new Set(s.rails.A).size;
-        if (approxEqual(sumA, 0.75) && distinct < 2) {
-          return 'Você chegou em 3/4! Agora tente usar pelo menos dois tamanhos diferentes (ex: 1/2 + 1/4).';
-        }
-        if (sumA < 0.75 - EPS) {
-          return `Soma atual no Trilho A: ${formatExact(sumPiecesExact(s.rails.A))}. Falta um pouco para chegar em 3/4.`;
-        }
-        return `Soma atual no Trilho A: ${formatExact(sumPiecesExact(s.rails.A))}. Passou de 3/4 — toque em uma peça para retirar.`;
+        const sumStr = formatExact(sumPiecesExact(s.rails.A));
+        if (approxEqual(sumA, 0.75) && distinct < 2) return t('fracoes.hint3Diff');
+        if (sumA < 0.75 - EPS) return t('fracoes.hint3Less', { sum: sumStr });
+        return t('fracoes.hint3More', { sum: sumStr });
       },
-      successMessage: 'Excelente! Você somou frações de tamanhos diferentes e formou exatamente 3/4!'
+      successKey: 'fracoes.success3'
     }
   ];
 
   const state = {
-    rails: { A: [], B: [] },
-    selectedRail: 'A',
+    rails: { A: [2], B: [] },
+    selectedRail: 'B',
     lockA: false,
     activeChallenge: null
   };
 
-  // DOM
   const headerContainer = document.getElementById('module-header');
   const challengeContainer = document.getElementById('challenge-container');
   const eqMain = document.getElementById('frac-eq-main');
   const eqBadge = document.getElementById('frac-eq-badge');
-
   const railAEl = document.getElementById('rail-A');
   const railBEl = document.getElementById('rail-B');
   const sumAEl = document.getElementById('sum-A');
   const sumBEl = document.getElementById('sum-B');
-
   const btnSelectA = document.getElementById('btn-select-A');
   const btnSelectB = document.getElementById('btn-select-B');
   const btnSubA = document.getElementById('btn-subdivide-A');
@@ -174,12 +155,12 @@
 
   function addPiece(railId, denom) {
     if (railId === 'A' && state.lockA) {
-      challengeCtrl.showHint('Neste desafio, o Trilho A é a referência (1/2). Monte sua resposta no Trilho B!');
+      challengeCtrl.showHint(t('fracoes.hintLockA'));
       return;
     }
     const currentSum = sumPiecesFloat(state.rails[railId]);
     if (currentSum + 1 / denom > 1.25 + EPS) {
-      challengeCtrl.showHint('Este trilho já passou bastante de 1 inteiro. Retire uma peça antes de adicionar mais.');
+      challengeCtrl.showHint(t('fracoes.hintTooFull'));
       return;
     }
     state.rails[railId].push(denom);
@@ -210,12 +191,12 @@
     const pieces = state.rails[railId];
     const idx = pieces.findIndex(canSubdividePiece);
     if (idx === -1) {
-      challengeCtrl.showInfo('As peças deste trilho já estão no menor tamanho suportado.');
+      challengeCtrl.showInfo(t('fracoes.infoMinSub'));
       return;
     }
     const doubled = pieces[idx] * 2;
     pieces.splice(idx, 1, doubled, doubled);
-    challengeCtrl.showInfo(`1/${doubled / 2} foi subdividida em 1/${doubled} + 1/${doubled}!`);
+    challengeCtrl.showInfo(t('fracoes.infoSubdivided', { old: doubled / 2, d: doubled }));
     render();
     evaluateChallenge(true);
   }
@@ -223,9 +204,8 @@
   function evaluateChallenge(preserveInfo) {
     const ch = state.activeChallenge;
     if (!ch) return;
-
     if (ch.check(state)) {
-      challengeCtrl.markCurrentCompleted(ch.successMessage);
+      challengeCtrl.markCurrentCompleted(t(ch.successKey));
     } else if (!preserveInfo) {
       challengeCtrl.showHint(ch.hint(state));
     }
@@ -245,8 +225,8 @@
 
     railEl.innerHTML = '';
     if (pieces.length === 0) {
-      const msg = locked ? 'Referência vazia' : 'Toque ou arraste peças de fração para cá';
-      railEl.appendChild(window.MathLabUI.createElement('span', 'rail-placeholder', msg));
+      const msg = locked ? t('fracoes.placeholderRef') : t('fracoes.placeholder');
+      railEl.appendChild(window.MatbenUI.createElement('span', 'rail-placeholder', msg));
       return;
     }
 
@@ -258,8 +238,6 @@
       btn.style.backgroundColor = COLORS[denom];
       btn.textContent = `1/${denom}`;
       btn.disabled = locked;
-      btn.title = locked ? 'Peça de referência do desafio' : `1/${denom} — toque para remover`;
-      btn.setAttribute('aria-label', locked ? `Referência 1/${denom}` : `Peça 1/${denom}. Toque para remover.`);
       if (!locked) {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -269,9 +247,7 @@
       railEl.appendChild(btn);
     });
 
-    if (sumFloat > 1 + EPS) {
-      railEl.scrollLeft = railEl.scrollWidth;
-    }
+    if (sumFloat > 1 + EPS) railEl.scrollLeft = railEl.scrollWidth;
   }
 
   function render() {
@@ -290,28 +266,26 @@
     const fracA = formatExact(sumPiecesExact(state.rails.A));
     const fracB = formatExact(sumPiecesExact(state.rails.B));
 
-    eqMain.textContent = `Trilho A: ${fracA}  |  Trilho B: ${fracB}`;
+    eqMain.textContent = t('fracoes.readoutSummary', { a: fracA, b: fracB });
 
     eqBadge.classList.remove('is-equal');
     if (sumA > EPS && sumB > EPS && approxEqual(sumA, sumB)) {
       eqBadge.classList.add('is-equal');
-      eqBadge.textContent = `Equivalentes! Trilho A (${fracA}) e Trilho B (${fracB}) têm a mesma largura!`;
+      eqBadge.textContent = t('fracoes.badgeEq', { a: fracA, b: fracB });
     } else if (approxEqual(sumA, 1) || approxEqual(sumB, 1)) {
       eqBadge.classList.add('is-equal');
-      const who = approxEqual(sumA, 1) && approxEqual(sumB, 1)
-        ? 'Os dois trilhos completaram'
-        : approxEqual(sumA, 1) ? 'Trilho A completou' : 'Trilho B completou';
-      eqBadge.textContent = `${who} exatamente 1 inteiro!`;
+      if (approxEqual(sumA, 1) && approxEqual(sumB, 1)) eqBadge.textContent = t('fracoes.badgeWholeBoth');
+      else if (approxEqual(sumA, 1)) eqBadge.textContent = t('fracoes.badgeWholeA');
+      else eqBadge.textContent = t('fracoes.badgeWholeB');
     } else if (sumA > 1 + EPS || sumB > 1 + EPS) {
-      eqBadge.textContent = 'Um trilho passou da marca de 1 inteiro — toque em uma peça para ajustar.';
+      eqBadge.textContent = t('fracoes.badgeOver');
     } else {
-      eqBadge.textContent = 'Compare as larguras das barras em relação ao 1 inteiro acima';
+      eqBadge.textContent = t('fracoes.badgeDefault');
     }
   }
 
   function buildPalette() {
     paletteGrid.innerHTML = '';
-
     DENOMINATORS.forEach((denom) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -319,7 +293,6 @@
       btn.dataset.denom = String(denom);
       btn.style.backgroundColor = COLORS[denom];
       btn.textContent = `1/${denom}`;
-      btn.setAttribute('aria-label', `Adicionar peça de 1/${denom}`);
 
       let startX = 0;
       let startY = 0;
@@ -334,21 +307,14 @@
 
       function hitRail(clientX, clientY) {
         const rA = railAEl.getBoundingClientRect();
-        if (clientX >= rA.left && clientX <= rA.right && clientY >= rA.top && clientY <= rA.bottom) {
-          return 'A';
-        }
+        if (clientX >= rA.left && clientX <= rA.right && clientY >= rA.top && clientY <= rA.bottom) return 'A';
         const rB = railBEl.getBoundingClientRect();
-        if (clientX >= rB.left && clientX <= rB.right && clientY >= rB.top && clientY <= rB.bottom) {
-          return 'B';
-        }
+        if (clientX >= rB.left && clientX <= rB.right && clientY >= rB.top && clientY <= rB.bottom) return 'B';
         return null;
       }
 
       function cleanup() {
-        if (ghost) {
-          ghost.remove();
-          ghost = null;
-        }
+        if (ghost) { ghost.remove(); ghost = null; }
         clearDropHighlights();
         pointerId = null;
       }
@@ -359,9 +325,7 @@
         startX = e.clientX;
         startY = e.clientY;
         moved = false;
-        try {
-          btn.setPointerCapture(e.pointerId);
-        } catch (_) {}
+        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
       });
 
       btn.addEventListener('pointermove', (e) => {
@@ -389,40 +353,28 @@
         const wasMoved = moved;
         const hit = hitRail(e.clientX, e.clientY);
         cleanup();
-
-        if (!wasMoved) {
-          addPiece(state.selectedRail, denom);
-        } else if (hit) {
-          selectRail(hit);
-          addPiece(hit, denom);
-        }
+        if (!wasMoved) addPiece(state.selectedRail, denom);
+        else if (hit) { selectRail(hit); addPiece(hit, denom); }
       });
 
       btn.addEventListener('pointercancel', cleanup);
-
-      btn.addEventListener('click', (e) => {
-        if (e.detail === 0) {
-          addPiece(state.selectedRail, denom);
-        }
-      });
-
+      btn.addEventListener('click', (e) => { if (e.detail === 0) addPiece(state.selectedRail, denom); });
       paletteGrid.appendChild(btn);
     });
   }
 
-  // Inicialização
   buildPalette();
 
-  headerApi = window.MathLabUI.renderModuleHeader(headerContainer, {
+  headerApi = window.MatbenUI.renderModuleHeader(headerContainer, {
     moduleId: MODULE_ID,
-    title: '3. Barras de Frações',
-    subtitle: 'Compare pedaços coloridos e descubra frações equivalentes.'
+    titleKey: 'fracoes.title',
+    subtitleKey: 'fracoes.subtitle'
   });
 
-  challengeCtrl = window.MathLabUI.createChallengeController({
+  challengeCtrl = window.MatbenUI.createChallengeController({
     moduleId: MODULE_ID,
     container: challengeContainer,
-    freeInstruction: 'Encaixe peças nos Trilhos A e B para comparar tamanhos e descobrir frações equivalentes.',
+    freeInstructionKey: 'fracoes.freeInstruction',
     challenges: CHALLENGES,
     onHeaderUpdate: () => headerApi.updateProgress(),
     onModeChange: (mode, activeChallenge) => {
@@ -446,14 +398,12 @@
   btnSelectB.addEventListener('click', () => selectRail('B'));
   railAEl.addEventListener('click', () => selectRail('A'));
   railBEl.addEventListener('click', () => selectRail('B'));
-
   btnSubA.addEventListener('click', () => subdivideRail('A'));
   btnSubB.addEventListener('click', () => subdivideRail('B'));
   btnClearA.addEventListener('click', () => clearRail('A'));
   btnClearB.addEventListener('click', () => clearRail('B'));
 
-  // Estado inicial no modo livre (1/2 no Trilho A para convidar à comparação)
-  state.rails.A = [2];
-  state.selectedRail = 'B';
+  window.MatbenI18n.onLangChange(() => render());
+  window.MatbenI18n.applyTranslations();
   render();
 })();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Barras de Frações — Laboratório Visual de Matemática</title>
+  <title>Matben — Barras de Frações</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237C3AED'/%3E%3Crect x='4' y='6' width='24' height='5' rx='2' fill='%23fff'/%3E%3Crect x='4' y='14' width='11' height='5' rx='2' fill='%23DDD6FE'/%3E%3Crect x='17' y='14' width='11' height='5' rx='2' fill='%23DDD6FE'/%3E%3Crect x='4' y='22' width='7' height='5' rx='2' fill='%23FDE68A'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../css/style.css">
   <style>
@@ -278,57 +278,61 @@
     </section>
 
     <!-- Palco com barra inteira (1) e 2 trilhos magnéticos -->
-    <main class="frac-stage" aria-label="Área de comparação de barras de frações">
+    <main class="frac-stage">
       <div class="rail-block">
         <div class="rail-header">
-          <strong class="rail-ref-title">Barra Inteira (Referência)</strong>
-          <span class="rail-sum">1 inteiro</span>
+          <strong class="rail-ref-title" data-i18n="fracoes.wholeTitle">Barra Inteira (Referência)</strong>
+          <span class="rail-sum" data-i18n="fracoes.wholeUnit">1 inteiro</span>
         </div>
-        <div class="whole-bar" aria-label="Barra inteira igual a 1">1</div>
+        <div class="whole-bar">1</div>
       </div>
 
       <!-- Trilho A -->
       <div class="rail-block" data-rail-block="A">
         <div class="rail-header">
           <div class="rail-title-wrap">
-            <button id="btn-select-A" type="button" class="rail-select-btn is-active" aria-pressed="true">Trilho A</button>
+            <button id="btn-select-A" type="button" class="rail-select-btn is-active" aria-pressed="true" data-i18n="fracoes.railA">Trilho A</button>
             <span id="sum-A" class="rail-sum">0</span>
           </div>
           <div class="rail-tools">
-            <button id="btn-subdivide-A" type="button" class="btn btn-secondary">Subdividir (÷2)</button>
-            <button id="btn-clear-A" type="button" class="btn btn-ghost">Limpar</button>
+            <button id="btn-subdivide-A" type="button" class="btn btn-secondary" data-i18n="fracoes.subdivide">Subdividir (÷2)</button>
+            <button id="btn-clear-A" type="button" class="btn btn-ghost" data-i18n="ui.clear">Limpar</button>
           </div>
         </div>
-        <div id="rail-A" class="fraction-rail is-selected" data-rail="A" aria-label="Trilho A de frações"></div>
+        <div id="rail-A" class="fraction-rail is-selected" data-rail="A"></div>
       </div>
 
       <!-- Trilho B -->
       <div class="rail-block" data-rail-block="B">
         <div class="rail-header">
           <div class="rail-title-wrap">
-            <button id="btn-select-B" type="button" class="rail-select-btn" aria-pressed="false">Trilho B</button>
+            <button id="btn-select-B" type="button" class="rail-select-btn" aria-pressed="false" data-i18n="fracoes.railB">Trilho B</button>
             <span id="sum-B" class="rail-sum">0</span>
           </div>
           <div class="rail-tools">
-            <button id="btn-subdivide-B" type="button" class="btn btn-secondary">Subdividir (÷2)</button>
-            <button id="btn-clear-B" type="button" class="btn btn-ghost">Limpar</button>
+            <button id="btn-subdivide-B" type="button" class="btn btn-secondary" data-i18n="fracoes.subdivide">Subdividir (÷2)</button>
+            <button id="btn-clear-B" type="button" class="btn btn-ghost" data-i18n="ui.clear">Limpar</button>
           </div>
         </div>
-        <div id="rail-B" class="fraction-rail" data-rail="B" aria-label="Trilho B de frações"></div>
+        <div id="rail-B" class="fraction-rail" data-rail="B"></div>
       </div>
     </main>
 
     <!-- Bandeja de peças fracionárias -->
-    <section class="palette-card" aria-label="Peças de frações disponíveis">
-      <h2 class="palette-title">Peças de Fração (toque ou arraste para um trilho)</h2>
+    <section class="palette-card">
+      <h2 class="palette-title" data-i18n="fracoes.paletteTitle">Peças de Fração (toque ou arraste para um trilho)</h2>
       <div id="palette-grid" class="palette-grid"></div>
-      <p class="palette-tip">Toque em uma peça já encaixada no trilho para removê-la. Use "Subdividir (÷2)" para partir peças ao meio.</p>
+      <p class="palette-tip" data-i18n="fracoes.paletteTip">Toque em uma peça já encaixada no trilho para removê-la. Use "Subdividir (÷2)" para partir peças ao meio.</p>
     </section>
+
+    <footer class="portal-footer" data-i18n="portal.footer">
+      Matben — Laboratório Visual de Matemática (Ensino Fundamental 1 e 2 • 100% offline)
+    </footer>
   </div>
 
   <script src="../js/storage.js"></script>
+  <script src="../js/i18n.js"></script>
   <script src="../js/ui-helpers.js"></script>
   <script src="../js/mod-fracoes.js"></script>
-  <script data-goatcounter="https://bens2i.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
