@@ -168,6 +168,13 @@
       'lesson.fracoes.svgSame': 'Mesma largura!',
       'lesson.fracoes.svgEq': '1/2 = 1/4 + 1/4 = 2/4',
 
+      // Mini Aula — Módulo 6: Decimais e Dinheiro
+      'lesson.decimais.card1': 'Números decimais aparecem todo dia nos preços: reais inteiros antes da vírgula e centavos depois. Na reta numérica, eles moram exatamente entre os números inteiros.',
+      'lesson.decimais.card2Text': '1 moeda de R$ 1,00 mais 1 moeda de R$ 0,50 formam R$ 1,50 — bem no meio entre 1 e 2 na reta.',
+      'lesson.decimais.card3': 'Pense nos décimos como moedas de 10 centavos e nos centésimos como centavos — cada 100 centavos fecham 1 inteiro!',
+      'lesson.decimais.svgLine': 'Reta numérica',
+      'lesson.decimais.svgMiddle': 'Bem no meio entre 1 e 2',
+
       // Módulo 1: Quadro de 10
       'dezena.title': 'Quadro de 10',
       'dezena.subtitle': 'Toque nos quadrados para montar até 20 e descobrir os amigos do 10.',
@@ -617,6 +624,13 @@
       'lesson.fracoes.svgWhole': '1 whole',
       'lesson.fracoes.svgSame': 'Same width!',
       'lesson.fracoes.svgEq': '1/2 = 1/4 + 1/4 = 2/4',
+
+      // Mini-Lesson — Module 6: Decimals & Money
+      'lesson.decimais.card1': 'Decimals show up every day in prices: whole dollars before the decimal point and cents after it. On a number line, they sit right between whole numbers.',
+      'lesson.decimais.card2Text': 'One $ 1.00 coin plus one $ 0.50 coin make $ 1.50 — right in the middle between 1 and 2 on the line.',
+      'lesson.decimais.card3': 'Think of tenths as dimes and hundredths as pennies — every 100 cents make 1 whole!',
+      'lesson.decimais.svgLine': 'Number line',
+      'lesson.decimais.svgMiddle': 'Halfway between 1 and 2',
 
       // Module 1: Ten-Frames
       'dezena.title': 'Ten-Frames',

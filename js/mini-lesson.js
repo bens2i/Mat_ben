@@ -678,6 +678,53 @@
     `
   });
 
+  register('decimais', {
+    titleKey: 'decimais.title',
+    card1Key: 'lesson.decimais.card1',
+    card2TextKey: 'lesson.decimais.card2Text',
+    card3Key: 'lesson.decimais.card3',
+    renderSvg: (t, i18n) => {
+      const c1 = i18n.formatCurrency(1);
+      const c50 = i18n.formatCurrency(0.5);
+      const cTotal = i18n.formatCurrency(1.5);
+      const nTotal = i18n.formatNumber(1.5, 2);
+      return `
+        <svg viewBox="0 0 420 205" width="100%" role="img" aria-label="${c1} + ${c50} = ${cTotal}">
+          <circle cx="96" cy="48" r="30" fill="#FEF3C7" stroke="#D97706" stroke-width="3"/>
+          <text x="96" y="53" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="#78350F">${c1}</text>
+
+          <text x="148" y="55" text-anchor="middle" font-size="20" font-weight="800" fill="#475569">+</text>
+
+          <circle cx="198" cy="48" r="28" fill="#E2E8F0" stroke="#475569" stroke-width="3"/>
+          <text x="198" y="53" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#0F172A">${c50}</text>
+
+          <text x="248" y="55" text-anchor="middle" font-size="20" font-weight="800" fill="#475569">=</text>
+
+          <rect x="268" y="30" width="126" height="36" rx="18" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="2"/>
+          <text x="331" y="53" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#065F46">${cTotal}</text>
+
+          <path d="M210 86 V120 M202 112 L210 122 L218 112" fill="none" stroke="#047857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <line x1="42" y1="150" x2="378" y2="150" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+          <line x1="42" y1="140" x2="42" y2="160" stroke="#334155" stroke-width="2.5"/>
+          <line x1="154" y1="140" x2="154" y2="160" stroke="#334155" stroke-width="2.5"/>
+          <line x1="266" y1="140" x2="266" y2="160" stroke="#334155" stroke-width="2.5"/>
+          <line x1="378" y1="140" x2="378" y2="160" stroke="#334155" stroke-width="2.5"/>
+
+          <text x="42" y="177" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#475569">0</text>
+          <text x="154" y="177" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#475569">1</text>
+          <text x="266" y="177" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#475569">2</text>
+          <text x="378" y="177" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#475569">3</text>
+
+          <circle cx="210" cy="150" r="8" fill="#047857" stroke="#FFFFFF" stroke-width="2.5"/>
+          <rect x="176" y="124" width="68" height="20" rx="10" fill="#047857"/>
+          <text x="210" y="138" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="#FFFFFF">${nTotal}</text>
+          <text x="210" y="197" text-anchor="middle" font-size="12" font-weight="700" fill="#065F46">${t('lesson.decimais.svgMiddle')}</text>
+        </svg>
+      `;
+    }
+  });
+
   // Cancelar fala ao sair da página
   global.addEventListener('pagehide', stopSpeech);
 
