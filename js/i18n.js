@@ -183,6 +183,15 @@
       'lesson.padroes.svgLeft': '4 + 5 = 9',
       'lesson.padroes.svgRight': '6 + 3 = 9',
 
+      // Mini Aula — Módulo 8: Área, Perímetro e Simetria
+      'lesson.geometria.card1': 'Pense em um quintal com grama e cerca: a grama que cobre o chão por dentro é a área, e a cerca ao redor é o perímetro.',
+      'lesson.geometria.card2Text': 'No retângulo 3 × 2, cabem 6 quadradinhos por dentro (área = 6 u²) e o contorno soma 3 + 2 + 3 + 2 = 10 lados (perímetro = 10 u).',
+      'lesson.geometria.card3': 'Área conta os quadradinhos pintados por dentro; perímetro conta só os ladinhos da borda de fora!',
+      'lesson.geometria.svgAreaTitle': 'ÁREA (por dentro)',
+      'lesson.geometria.svgAreaEq': '6 quadradinhos = 6 u²',
+      'lesson.geometria.svgPerimTitle': 'PERÍMETRO (borda)',
+      'lesson.geometria.svgPerimEq': '3 + 2 + 3 + 2 = 10 u',
+
       // Módulo 1: Quadro de 10
       'dezena.title': 'Quadro de 10',
       'dezena.subtitle': 'Toque nos quadrados para montar até 20 e descobrir os amigos do 10.',
@@ -647,6 +656,15 @@
       'lesson.padroes.svgBalanced': 'Balanced scale (9 = 9)',
       'lesson.padroes.svgLeft': '4 + 5 = 9',
       'lesson.padroes.svgRight': '6 + 3 = 9',
+
+      // Mini-Lesson — Module 8: Area, Perimeter & Symmetry
+      'lesson.geometria.card1': 'Think of a yard with grass and a fence: the grass covering the inside is the area, and the fence going all the way around is the perimeter.',
+      'lesson.geometria.card2Text': 'In a 3 × 2 rectangle, 6 squares fit inside (area = 6 sq u) and the border adds up to 3 + 2 + 3 + 2 = 10 edges (perimeter = 10 u).',
+      'lesson.geometria.card3': 'Area counts the shaded squares inside; perimeter counts only the outer edges around the shape!',
+      'lesson.geometria.svgAreaTitle': 'AREA (inside)',
+      'lesson.geometria.svgAreaEq': '6 squares = 6 sq u',
+      'lesson.geometria.svgPerimTitle': 'PERIMETER (border)',
+      'lesson.geometria.svgPerimEq': '3 + 2 + 3 + 2 = 10 u',
 
       // Module 1: Ten-Frames
       'dezena.title': 'Ten-Frames',

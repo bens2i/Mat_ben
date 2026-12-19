@@ -751,6 +751,49 @@
     `
   });
 
+  register('geometria', {
+    titleKey: 'geo.title',
+    card1Key: 'lesson.geometria.card1',
+    card2TextKey: 'lesson.geometria.card2Text',
+    card3Key: 'lesson.geometria.card3',
+    renderSvg: (t) => {
+      let leftCells = '';
+      let rightCells = '';
+      let n = 1;
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 3; c++) {
+          const lx = 48 + c * 40;
+          const ly = 56 + r * 40;
+          leftCells += `
+            <rect x="${lx}" y="${ly}" width="40" height="40" fill="#F59E0B" stroke="#D97706" stroke-width="2"/>
+            <text x="${lx + 20}" y="${ly + 25}" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#FFFFFF">${n++}</text>
+          `;
+          const rx = 252 + c * 40;
+          const ry = 56 + r * 40;
+          rightCells += `<rect x="${rx}" y="${ry}" width="40" height="40" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5"/>`;
+        }
+      }
+      return `
+        <svg viewBox="0 0 420 205" width="100%" role="img" aria-label="${t('lesson.geometria.svgAreaEq')} | ${t('lesson.geometria.svgPerimEq')}">
+          <rect x="14" y="10" width="188" height="184" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+          <text x="108" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="#92400E">${t('lesson.geometria.svgAreaTitle')}</text>
+          ${leftCells}
+          <text x="108" y="176" text-anchor="middle" font-family="monospace" font-size="12.5" font-weight="800" fill="#0F172A">${t('lesson.geometria.svgAreaEq')}</text>
+
+          <rect x="218" y="10" width="188" height="184" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+          <text x="312" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="#78350F">${t('lesson.geometria.svgPerimTitle')}</text>
+          ${rightCells}
+          <rect x="252" y="56" width="120" height="80" fill="none" stroke="#78350F" stroke-width="4.5" rx="2"/>
+          <text x="312" y="50" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="#78350F">3</text>
+          <text x="312" y="152" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="#78350F">3</text>
+          <text x="241" y="101" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="#78350F">2</text>
+          <text x="383" y="101" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="#78350F">2</text>
+          <text x="312" y="176" text-anchor="middle" font-family="monospace" font-size="12.5" font-weight="800" fill="#0F172A">${t('lesson.geometria.svgPerimEq')}</text>
+        </svg>
+      `;
+    }
+  });
+
   // Cancelar fala ao sair da página
   global.addEventListener('pagehide', stopSpeech);
 
