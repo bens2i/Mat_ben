@@ -648,6 +648,36 @@
     `
   });
 
+  register('fracoes', {
+    titleKey: 'fracoes.title',
+    card1Key: 'lesson.fracoes.card1',
+    card2TextKey: 'lesson.fracoes.card2Text',
+    card3Key: 'lesson.fracoes.card3',
+    renderSvg: (t) => `
+      <svg viewBox="0 0 420 205" width="100%" role="img" aria-label="${t('lesson.fracoes.svgEq')}">
+        <rect x="30" y="16" width="360" height="32" rx="8" fill="#0F172A"/>
+        <text x="210" y="37" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#FFFFFF">${t('lesson.fracoes.svgWhole')}</text>
+
+        <rect x="30" y="60" width="360" height="36" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <rect x="30" y="60" width="180" height="36" rx="8" fill="#2563EB"/>
+        <text x="120" y="83" text-anchor="middle" font-family="monospace" font-size="15" font-weight="800" fill="#FFFFFF">1/2</text>
+
+        <rect x="30" y="106" width="360" height="36" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <rect x="30" y="106" width="89" height="36" rx="8" fill="#047857"/>
+        <text x="74.5" y="129" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#FFFFFF">1/4</text>
+        <rect x="121" y="106" width="89" height="36" rx="8" fill="#047857"/>
+        <text x="165.5" y="129" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#FFFFFF">1/4</text>
+
+        <line x1="210" y1="52" x2="210" y2="152" stroke="#047857" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <rect x="224" y="80" width="152" height="28" rx="14" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+        <text x="300" y="99" text-anchor="middle" font-size="13" font-weight="800" fill="#065F46">${t('lesson.fracoes.svgSame')}</text>
+
+        <rect x="74" y="160" width="272" height="32" rx="16" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.5"/>
+        <text x="210" y="181" text-anchor="middle" font-family="monospace" font-size="15.5" font-weight="800" fill="#6D28D9">${t('lesson.fracoes.svgEq')}</text>
+      </svg>
+    `
+  });
+
   // Cancelar fala ao sair da página
   global.addEventListener('pagehide', stopSpeech);
 

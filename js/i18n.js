@@ -160,6 +160,14 @@
       'lesson.divisao.svgRem': 'Resto (1)',
       'lesson.divisao.svgEq': '7 ÷ 2 = 3, resto 1',
 
+      // Mini Aula — Módulo 5: Barras de Frações
+      'lesson.fracoes.card1': 'Uma fração é um pedaço de algo inteiro, como fatias de uma pizza ou barra de chocolate. Pedaços de tamanhos diferentes podem cobrir exatamente o mesmo comprimento!',
+      'lesson.fracoes.card2Text': 'A barra de 1/2 tem exatamente a mesma largura que duas barras de 1/4 juntas: 1/2 = 1/4 + 1/4 = 2/4.',
+      'lesson.fracoes.card3': 'Quanto maior o número de baixo (denominador), em mais partes o inteiro foi cortado — e menor fica cada pedaço!',
+      'lesson.fracoes.svgWhole': '1 inteiro',
+      'lesson.fracoes.svgSame': 'Mesma largura!',
+      'lesson.fracoes.svgEq': '1/2 = 1/4 + 1/4 = 2/4',
+
       // Módulo 1: Quadro de 10
       'dezena.title': 'Quadro de 10',
       'dezena.subtitle': 'Toque nos quadrados para montar até 20 e descobrir os amigos do 10.',
@@ -601,6 +609,14 @@
       'lesson.divisao.svgG2': 'Basket 2 (3)',
       'lesson.divisao.svgRem': 'Remainder (1)',
       'lesson.divisao.svgEq': '7 ÷ 2 = 3, remainder 1',
+
+      // Mini-Lesson — Module 5: Fraction Bars
+      'lesson.fracoes.card1': 'A fraction is a piece of a whole, like slices of a pizza or a chocolate bar. Different-sized pieces can still cover the exact same length!',
+      'lesson.fracoes.card2Text': 'One 1/2 bar has the exact same width as two 1/4 bars placed together: 1/2 = 1/4 + 1/4 = 2/4.',
+      'lesson.fracoes.card3': 'The bigger the bottom number (denominator), the more pieces the whole is cut into — so each piece gets smaller!',
+      'lesson.fracoes.svgWhole': '1 whole',
+      'lesson.fracoes.svgSame': 'Same width!',
+      'lesson.fracoes.svgEq': '1/2 = 1/4 + 1/4 = 2/4',
 
       // Module 1: Ten-Frames
       'dezena.title': 'Ten-Frames',
