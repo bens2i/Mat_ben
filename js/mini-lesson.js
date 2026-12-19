@@ -725,6 +725,32 @@
     }
   });
 
+  register('padroes', {
+    titleKey: 'padroes.title',
+    card1Key: 'lesson.padroes.card1',
+    card2TextKey: 'lesson.padroes.card2Text',
+    card3Key: 'lesson.padroes.card3',
+    renderSvg: (t) => `
+      <svg viewBox="0 0 420 205" width="100%" role="img" aria-label="4 + 5 = 6 + 3">
+        <rect x="115" y="10" width="190" height="26" rx="13" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+        <text x="210" y="27" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065F46">${t('lesson.padroes.svgBalanced')}</text>
+
+        <rect x="44" y="64" width="122" height="32" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.5"/>
+        <text x="105" y="85" text-anchor="middle" font-family="monospace" font-size="15" font-weight="800" fill="#1D4ED8">${t('lesson.padroes.svgLeft')}</text>
+
+        <rect x="254" y="64" width="122" height="32" rx="8" fill="#ECFDF5" stroke="#047857" stroke-width="2.5"/>
+        <text x="315" y="85" text-anchor="middle" font-family="monospace" font-size="15" font-weight="800" fill="#065F46">${t('lesson.padroes.svgRight')}</text>
+
+        <rect x="54" y="96" width="312" height="11" rx="5.5" fill="#047857"/>
+        <polygon points="210,104 188,164 232,164" fill="#475569"/>
+        <rect x="148" y="162" width="124" height="13" rx="6.5" fill="#334155"/>
+        <circle cx="210" cy="101.5" r="7" fill="#0F172A" stroke="#FFFFFF" stroke-width="2"/>
+
+        <text x="210" y="196" text-anchor="middle" font-family="monospace" font-size="17" font-weight="800" fill="#0F172A">4 + 5 = 6 + 3</text>
+      </svg>
+    `
+  });
+
   // Cancelar fala ao sair da página
   global.addEventListener('pagehide', stopSpeech);
 

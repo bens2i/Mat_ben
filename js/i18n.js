@@ -175,6 +175,14 @@
       'lesson.decimais.svgLine': 'Reta numérica',
       'lesson.decimais.svgMiddle': 'Bem no meio entre 1 e 2',
 
+      // Mini Aula — Módulo 7: Padrões e Igualdade
+      'lesson.padroes.card1': 'O sinal de igual (=) funciona como uma gangorra nivelada: os dois lados precisam ter o mesmo peso total. Em sequências, basta descobrir o salto que se repete.',
+      'lesson.padroes.card2Text': '4 + 5 vale 9 no lado esquerdo; para a balança ficar reta, 6 + 3 também soma 9 no lado direito.',
+      'lesson.padroes.card3': 'O sinal "=" não significa só "coloque a resposta" — ele significa "mesmo valor nos dois lados"!',
+      'lesson.padroes.svgBalanced': 'Balança nivelada (9 = 9)',
+      'lesson.padroes.svgLeft': '4 + 5 = 9',
+      'lesson.padroes.svgRight': '6 + 3 = 9',
+
       // Módulo 1: Quadro de 10
       'dezena.title': 'Quadro de 10',
       'dezena.subtitle': 'Toque nos quadrados para montar até 20 e descobrir os amigos do 10.',
@@ -631,6 +639,14 @@
       'lesson.decimais.card3': 'Think of tenths as dimes and hundredths as pennies — every 100 cents make 1 whole!',
       'lesson.decimais.svgLine': 'Number line',
       'lesson.decimais.svgMiddle': 'Halfway between 1 and 2',
+
+      // Mini-Lesson — Module 7: Patterns & Equality
+      'lesson.padroes.card1': 'The equals sign (=) works like a level seesaw: both sides must have the exact same total weight. In sequences, look for the jump that repeats every step.',
+      'lesson.padroes.card2Text': '4 + 5 equals 9 on the left; to keep the scale level, 6 + 3 also equals 9 on the right.',
+      'lesson.padroes.card3': 'The "=" sign does not just mean "write the answer" — it means "the same value on both sides"!',
+      'lesson.padroes.svgBalanced': 'Balanced scale (9 = 9)',
+      'lesson.padroes.svgLeft': '4 + 5 = 9',
+      'lesson.padroes.svgRight': '6 + 3 = 9',
 
       // Module 1: Ten-Frames
       'dezena.title': 'Ten-Frames',
