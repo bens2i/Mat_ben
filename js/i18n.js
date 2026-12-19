@@ -151,6 +151,15 @@
       'lesson.multiplicacao.svgPartB': '6 × 2 = 12',
       'lesson.multiplicacao.svgSum': '6 × 7 = 30 + 12 = 42',
 
+      // Mini Aula — Módulo 4: Divisão Visual
+      'lesson.divisao.card1': 'Dividir é repartir igualmente entre amigos, como distribuir figurinhas em rodadas. O que sobra e não dá 1 para cada um é o resto.',
+      'lesson.divisao.card2Text': 'Repartindo 7 itens em 2 cestos: cada cesto recebe 3 itens e sobra 1 de resto (7 ÷ 2 = 3, resto 1).',
+      'lesson.divisao.card3': 'O resto é sempre menor que o número de grupos — se der 1 para cada grupo, ainda dá para distribuir mais uma rodada!',
+      'lesson.divisao.svgG1': 'Cesto 1 (3)',
+      'lesson.divisao.svgG2': 'Cesto 2 (3)',
+      'lesson.divisao.svgRem': 'Resto (1)',
+      'lesson.divisao.svgEq': '7 ÷ 2 = 3, resto 1',
+
       // Módulo 1: Quadro de 10
       'dezena.title': 'Quadro de 10',
       'dezena.subtitle': 'Toque nos quadrados para montar até 20 e descobrir os amigos do 10.',
@@ -583,6 +592,15 @@
       'lesson.multiplicacao.svgPartA': '6 × 5 = 30',
       'lesson.multiplicacao.svgPartB': '6 × 2 = 12',
       'lesson.multiplicacao.svgSum': '6 × 7 = 30 + 12 = 42',
+
+      // Mini-Lesson — Module 4: Visual Division
+      'lesson.divisao.card1': 'Dividing means sharing equally among friends, like dealing cards in rounds. Whatever is left over and cannot give 1 to everyone is the remainder.',
+      'lesson.divisao.card2Text': 'Sharing 7 items into 2 baskets: each basket gets 3 items and 1 is left over (7 ÷ 2 = 3, remainder 1).',
+      'lesson.divisao.card3': 'The remainder is always smaller than the number of groups — if there is enough for 1 each, deal one more round!',
+      'lesson.divisao.svgG1': 'Basket 1 (3)',
+      'lesson.divisao.svgG2': 'Basket 2 (3)',
+      'lesson.divisao.svgRem': 'Remainder (1)',
+      'lesson.divisao.svgEq': '7 ÷ 2 = 3, remainder 1',
 
       // Module 1: Ten-Frames
       'dezena.title': 'Ten-Frames',

@@ -619,6 +619,35 @@
     }
   });
 
+  register('divisao', {
+    titleKey: 'divisao.title',
+    card1Key: 'lesson.divisao.card1',
+    card2TextKey: 'lesson.divisao.card2Text',
+    card3Key: 'lesson.divisao.card3',
+    renderSvg: (t) => `
+      <svg viewBox="0 0 420 205" width="100%" role="img" aria-label="${t('lesson.divisao.svgEq')}">
+        <rect x="20" y="20" width="122" height="120" rx="14" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="2.5"/>
+        <text x="81" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4ED8">${t('lesson.divisao.svgG1')}</text>
+        <circle cx="51" cy="92" r="14" fill="#EA580C" stroke="#9A3412" stroke-width="2"/>
+        <circle cx="81" cy="92" r="14" fill="#EA580C" stroke="#9A3412" stroke-width="2"/>
+        <circle cx="111" cy="92" r="14" fill="#EA580C" stroke="#9A3412" stroke-width="2"/>
+
+        <rect x="156" y="20" width="122" height="120" rx="14" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="2.5"/>
+        <text x="217" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4ED8">${t('lesson.divisao.svgG2')}</text>
+        <circle cx="187" cy="92" r="14" fill="#EA580C" stroke="#9A3412" stroke-width="2"/>
+        <circle cx="217" cy="92" r="14" fill="#EA580C" stroke="#9A3412" stroke-width="2"/>
+        <circle cx="247" cy="92" r="14" fill="#EA580C" stroke="#9A3412" stroke-width="2"/>
+
+        <rect x="296" y="20" width="104" height="120" rx="14" fill="#FFFBEB" stroke="#FDE68A" stroke-width="2.5" stroke-dasharray="5 3"/>
+        <text x="348" y="44" text-anchor="middle" font-size="12.5" font-weight="800" fill="#92400E">${t('lesson.divisao.svgRem')}</text>
+        <circle cx="348" cy="92" r="15" fill="#D97706" stroke="#92400E" stroke-width="2.2"/>
+
+        <rect x="78" y="156" width="264" height="34" rx="17" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1.5"/>
+        <text x="210" y="178" text-anchor="middle" font-family="monospace" font-size="15.5" font-weight="800" fill="#9A3412">${t('lesson.divisao.svgEq')}</text>
+      </svg>
+    `
+  });
+
   // Cancelar fala ao sair da página
   global.addEventListener('pagehide', stopSpeech);
 
