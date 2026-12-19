@@ -125,6 +125,14 @@
       'lesson.listenAria': 'Ouvir este cartão em voz alta',
       'lesson.stopAudioAria': 'Parar leitura em voz alta',
 
+      // Mini Aula — Módulo 1: Quadro de 10
+      'lesson.dezena.card1': 'Pense em uma caixa de ovos com 10 espaços. Quando você enche a caixa inteira, enxerga a dezena de uma vez só, sem contar um por um.',
+      'lesson.dezena.card2Text': '7 fichas azuis + 3 fichas âmbar completam as 10 casas do quadro: 7 + 3 = 10.',
+      'lesson.dezena.card3': 'Olhe primeiro quantas casas vazias faltam para completar 10 — assim fazer contas de cabeça fica muito mais rápido!',
+      'lesson.dezena.svgBlue': '7 azuis',
+      'lesson.dezena.svgAmber': '3 âmbar',
+      'lesson.dezena.svgFull': '10 (quadro cheio)',
+
       // Módulo 1: Quadro de 10
       'dezena.title': 'Quadro de 10',
       'dezena.subtitle': 'Toque nos quadrados para montar até 20 e descobrir os amigos do 10.',
@@ -531,6 +539,14 @@
       'lesson.stopAudio': 'Stop',
       'lesson.listenAria': 'Listen to this card aloud',
       'lesson.stopAudioAria': 'Stop reading aloud',
+
+      // Mini-Lesson — Module 1: Ten-Frames
+      'lesson.dezena.card1': 'Picture an egg carton with 10 slots. When you fill the whole carton, you see a ten at a glance without counting one by one.',
+      'lesson.dezena.card2Text': '7 blue counters + 3 amber counters fill all 10 slots of the frame: 7 + 3 = 10.',
+      'lesson.dezena.card3': 'Look first at how many empty slots are left to make 10 — mental addition becomes much faster!',
+      'lesson.dezena.svgBlue': '7 blue',
+      'lesson.dezena.svgAmber': '3 amber',
+      'lesson.dezena.svgFull': '10 (full frame)',
 
       // Module 1: Ten-Frames
       'dezena.title': 'Ten-Frames',

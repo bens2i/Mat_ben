@@ -498,6 +498,47 @@
     return Boolean(activeState);
   }
 
+  // Registro de Mini Aulas e diagramas SVG inline por módulo
+  register('dezena', {
+    titleKey: 'dezena.title',
+    card1Key: 'lesson.dezena.card1',
+    card2TextKey: 'lesson.dezena.card2Text',
+    card3Key: 'lesson.dezena.card3',
+    renderSvg: (t) => {
+      let cells = '';
+      for (let i = 0; i < 10; i++) {
+        const col = i % 5;
+        const row = Math.floor(i / 5);
+        const x = 60 + col * 60;
+        const y = 18 + row * 56;
+        const isBlue = i < 7;
+        const fill = isBlue ? '#2563EB' : '#D97706';
+        const stroke = isBlue ? '#1D4ED8' : '#92400E';
+        const hi = isBlue ? '#60A5FA' : '#FBBF24';
+        cells += `
+          <rect x="${x}" y="${y}" width="52" height="48" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <circle cx="${x + 26}" cy="${y + 24}" r="16" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <circle cx="${x + 21}" cy="${y + 19}" r="4.5" fill="${hi}" opacity="0.55"/>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 420 205" width="100%" role="img" aria-label="7 + 3 = 10">
+          <rect x="48" y="8" width="324" height="122" rx="14" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2.5"/>
+          ${cells}
+          <rect x="20" y="144" width="96" height="28" rx="14" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+          <text x="68" y="162" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4ED8">${t('lesson.dezena.svgBlue')}</text>
+          <text x="128" y="163" text-anchor="middle" font-size="16" font-weight="800" fill="#475569">+</text>
+          <rect x="140" y="144" width="96" height="28" rx="14" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5"/>
+          <text x="188" y="162" text-anchor="middle" font-size="13" font-weight="800" fill="#92400E">${t('lesson.dezena.svgAmber')}</text>
+          <text x="248" y="163" text-anchor="middle" font-size="16" font-weight="800" fill="#475569">=</text>
+          <rect x="260" y="144" width="142" height="28" rx="14" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+          <text x="331" y="162" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065F46">${t('lesson.dezena.svgFull')}</text>
+          <text x="210" y="196" text-anchor="middle" font-family="monospace" font-size="18" font-weight="800" fill="#0F172A">7 + 3 = 10</text>
+        </svg>
+      `;
+    }
+  });
+
   // Cancelar fala ao sair da página
   global.addEventListener('pagehide', stopSpeech);
 
