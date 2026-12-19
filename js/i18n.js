@@ -133,6 +133,15 @@
       'lesson.dezena.svgAmber': '3 âmbar',
       'lesson.dezena.svgFull': '10 (quadro cheio)',
 
+      // Mini Aula — Módulo 2: Blocos Base 10
+      'lesson.base10.card1': 'Quando você junta 10 moedas de 1 real, pode trocar por 1 nota de 10. Nos blocos Base 10 acontece igual: cada grupo de 10 sobe para a próxima casa.',
+      'lesson.base10.card2Text': '10 cubinhos verdes (unidades) se fundem em 1 barra âmbar (dezena): 10 = 1D.',
+      'lesson.base10.card3': 'Cada 10 cubinhos viram 1 barra, e você pode desagrupar 1 barra em 10 cubinhos sempre que precisar tirar mais unidades.',
+      'lesson.base10.svgCubes': '10 cubinhos (10 U)',
+      'lesson.base10.svgAction': 'Juntar 10',
+      'lesson.base10.svgRod': '1 barra (1 D)',
+      'lesson.base10.svgEq': '10 U = 1 D (10)',
+
       // Módulo 1: Quadro de 10
       'dezena.title': 'Quadro de 10',
       'dezena.subtitle': 'Toque nos quadrados para montar até 20 e descobrir os amigos do 10.',
@@ -547,6 +556,15 @@
       'lesson.dezena.svgBlue': '7 blue',
       'lesson.dezena.svgAmber': '3 amber',
       'lesson.dezena.svgFull': '10 (full frame)',
+
+      // Mini-Lesson — Module 2: Base-10 Blocks
+      'lesson.base10.card1': 'When you gather 10 one-dollar coins, you can trade them for 1 ten-dollar bill. Base-10 blocks work the same way: every group of 10 trades up.',
+      'lesson.base10.card2Text': '10 green unit cubes join together into 1 amber ten-rod: 10 = 1 ten.',
+      'lesson.base10.card3': 'Every 10 cubes become 1 rod, and you can ungroup 1 rod back into 10 cubes whenever you need to subtract more units.',
+      'lesson.base10.svgCubes': '10 cubes (10 ones)',
+      'lesson.base10.svgAction': 'Group 10',
+      'lesson.base10.svgRod': '1 rod (1 ten)',
+      'lesson.base10.svgEq': '10 ones = 1 ten (10)',
 
       // Module 1: Ten-Frames
       'dezena.title': 'Ten-Frames',

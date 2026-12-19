@@ -539,6 +539,46 @@
     }
   });
 
+  register('base10', {
+    titleKey: 'base10.title',
+    card1Key: 'lesson.base10.card1',
+    card2TextKey: 'lesson.base10.card2Text',
+    card3Key: 'lesson.base10.card3',
+    renderSvg: (t) => {
+      let cubes = '';
+      for (let i = 0; i < 10; i++) {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        const x = 64 + col * 30;
+        const y = 26 + row * 22;
+        cubes += `<rect x="${x}" y="${y}" width="22" height="18" rx="4" fill="#047857" stroke="#065F46" stroke-width="1.8"/>`;
+      }
+      let rodSegs = '';
+      for (let i = 0; i < 10; i++) {
+        const y = 22 + i * 11.4;
+        rodSegs += `<rect x="307" y="${y}" width="26" height="11.4" fill="#B45309" stroke="#FDE68A" stroke-width="1"/>`;
+      }
+      return `
+        <svg viewBox="0 0 420 205" width="100%" role="img" aria-label="${t('lesson.base10.svgEq')}">
+          <rect x="24" y="12" width="136" height="148" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="2"/>
+          ${cubes}
+          <text x="92" y="152" text-anchor="middle" font-size="12" font-weight="800" fill="#065F46">${t('lesson.base10.svgCubes')}</text>
+
+          <rect x="174" y="54" width="72" height="24" rx="12" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+          <text x="210" y="70" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8">${t('lesson.base10.svgAction')}</text>
+          <path d="M178 92 H234 M224 83 L236 92 L224 101" fill="none" stroke="#2563EB" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <rect x="260" y="12" width="136" height="148" rx="12" fill="#FFFBEB" stroke="#FDE68A" stroke-width="2"/>
+          ${rodSegs}
+          <rect x="307" y="22" width="26" height="114" rx="4" fill="none" stroke="#78350F" stroke-width="2"/>
+          <text x="328" y="152" text-anchor="middle" font-size="12" font-weight="800" fill="#92400E">${t('lesson.base10.svgRod')}</text>
+
+          <text x="210" y="190" text-anchor="middle" font-family="monospace" font-size="17" font-weight="800" fill="#0F172A">${t('lesson.base10.svgEq')}</text>
+        </svg>
+      `;
+    }
+  });
+
   // Cancelar fala ao sair da página
   global.addEventListener('pagehide', stopSpeech);
 
