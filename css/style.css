@@ -1075,6 +1075,278 @@ h3 {
   flex-wrap: wrap;
 }
 
+/* Botão "Rever aula" no cabeçalho do módulo */
+.btn-review-lesson {
+  background-color: var(--color-blue-soft);
+  color: var(--color-blue-text);
+  border-color: var(--color-blue-border);
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.btn-review-lesson:hover:not(:disabled) {
+  background-color: #DBEAFE;
+  border-color: var(--color-blue);
+}
+
+/* Modal da Mini Aula (3 cartões + SVG inline + áudio TTS) */
+.mini-lesson-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  z-index: 1100;
+  overflow: hidden;
+}
+
+.mini-lesson-dialog {
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  background-color: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mini-lesson-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-card);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.mini-lesson-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 160px;
+}
+
+.mini-lesson-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.mini-lesson-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mini-lesson-progress {
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-blue-text);
+  background-color: var(--color-blue-soft);
+  border: 1px solid var(--color-blue-border);
+  border-radius: var(--radius-pill);
+  padding: 2px 9px;
+}
+
+.mini-lesson-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-lesson-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--border-strong);
+  transition: width var(--transition-fast), background-color var(--transition-fast);
+}
+
+.mini-lesson-dot.is-active {
+  width: 22px;
+  background-color: var(--color-blue);
+}
+
+.mini-lesson-dot.is-done {
+  background-color: var(--color-green);
+}
+
+.mini-lesson-header-right {
+  flex-shrink: 0;
+}
+
+.mini-lesson-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+.mini-lesson-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.mini-lesson-kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.mini-lesson-kicker.is-step-1 {
+  background-color: var(--color-blue-soft);
+  color: var(--color-blue-text);
+  border: 1px solid var(--color-blue-border);
+}
+
+.mini-lesson-kicker.is-step-2 {
+  background-color: var(--color-purple-soft);
+  color: var(--color-purple-text);
+  border: 1px solid var(--color-purple-border);
+}
+
+.mini-lesson-kicker.is-step-3 {
+  background-color: var(--color-amber-soft);
+  color: var(--color-amber-text);
+  border: 1px solid var(--color-amber-border);
+}
+
+.btn-audio {
+  padding: 8px 14px;
+  font-size: 0.88rem;
+  border-radius: var(--radius-pill);
+}
+
+.btn-audio.is-speaking {
+  background-color: var(--color-blue);
+  color: var(--text-inverse);
+  border-color: var(--color-blue);
+}
+
+.mini-lesson-story-box {
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.mini-lesson-text {
+  margin: 0;
+  font-size: 1.04rem;
+  line-height: 1.55;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mini-lesson-svg-box {
+  width: 100%;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.mini-lesson-svg-box svg {
+  width: 100%;
+  height: auto;
+  max-height: 240px;
+  display: block;
+}
+
+.mini-lesson-caption {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.mini-lesson-tip-box {
+  background-color: var(--color-amber-soft);
+  border: 2px solid var(--color-amber-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.mini-lesson-tip-text {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  font-weight: 700;
+  color: var(--color-amber-text);
+}
+
+.mini-lesson-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+  background-color: var(--bg-page);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.mini-lesson-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 480px) {
+  .mini-lesson-header {
+    padding: 10px 12px;
+  }
+  .mini-lesson-body {
+    padding: 12px;
+  }
+  .mini-lesson-footer {
+    padding: 10px 12px;
+  }
+  .mini-lesson-svg-box {
+    padding: 8px;
+  }
+  .mini-lesson-svg-box svg {
+    max-height: 205px;
+  }
+  .mini-lesson-footer .btn {
+    padding: 8px 12px;
+    font-size: 0.9rem;
+  }
+}
+
 /* Rodapé discreto */
 .portal-footer {
   margin-top: var(--space-8);

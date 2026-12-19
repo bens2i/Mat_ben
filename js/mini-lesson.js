@@ -1,0 +1,516 @@
+/**
+ * mini-lesson.js — Modal da Mini Aula em 3 cartões do Matben
+ * - Cartão 1: Ideia no mundo real (máx. 2 frases)
+ * - Cartão 2: Exemplo visual pronto com diagrama SVG inline bilíngue
+ * - Cartão 3: Regra de ouro + botão "Começar a testar" (grava lessonSeen: true)
+ * - Áudio TTS via Web Speech API (pt-BR / en-US) com cancelamento seguro
+ */
+(function (global) {
+  'use strict';
+
+  const TOTAL_STEPS = 3;
+  const lessons = Object.create(null);
+
+  let activeState = null;
+
+  function tr(key, params) {
+    if (global.MatbenI18n && typeof global.MatbenI18n.t === 'function') {
+      return global.MatbenI18n.t(key, params);
+    }
+    return key;
+  }
+
+  function getLang() {
+    if (global.MatbenI18n && typeof global.MatbenI18n.getLang === 'function') {
+      return global.MatbenI18n.getLang();
+    }
+    return 'pt';
+  }
+
+  function isSpeechSupported() {
+    try {
+      return Boolean(
+        global.speechSynthesis &&
+        typeof global.speechSynthesis.speak === 'function' &&
+        typeof global.speechSynthesis.cancel === 'function' &&
+        typeof global.SpeechSynthesisUtterance === 'function'
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function stopSpeech() {
+    try {
+      if (global.speechSynthesis && typeof global.speechSynthesis.cancel === 'function') {
+        global.speechSynthesis.cancel();
+      }
+    } catch (err) {
+      console.warn('[MatbenMiniLesson] Falha ao cancelar fala TTS:', err);
+    }
+    if (activeState) {
+      activeState.isSpeaking = false;
+      updateAudioButtonUI();
+    }
+  }
+
+  function createSpeakerIcon() {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('width', '18');
+    svg.setAttribute('height', '18');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2.2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const poly = document.createElementNS(svgNS, 'polygon');
+    poly.setAttribute('points', '11 5 6 9 2 9 2 15 6 15 11 19 11 5');
+    const path1 = document.createElementNS(svgNS, 'path');
+    path1.setAttribute('d', 'M15.54 8.46a5 5 0 0 1 0 7.07');
+    const path2 = document.createElementNS(svgNS, 'path');
+    path2.setAttribute('d', 'M19.07 4.93a10 10 0 0 1 0 14.14');
+
+    svg.append(poly, path1, path2);
+    return svg;
+  }
+
+  function createStopIcon() {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('width', '18');
+    svg.setAttribute('height', '18');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'currentColor');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const rect = document.createElementNS(svgNS, 'rect');
+    rect.setAttribute('x', '6');
+    rect.setAttribute('y', '6');
+    rect.setAttribute('width', '12');
+    rect.setAttribute('height', '12');
+    rect.setAttribute('rx', '2');
+
+    svg.appendChild(rect);
+    return svg;
+  }
+
+  function updateAudioButtonUI() {
+    if (!activeState || !activeState.audioBtn) return;
+    const btn = activeState.audioBtn;
+    const speaking = Boolean(activeState.isSpeaking);
+    btn.innerHTML = '';
+    btn.append(
+      speaking ? createStopIcon() : createSpeakerIcon(),
+      document.createTextNode(speaking ? tr('lesson.stopAudio') : tr('lesson.listen'))
+    );
+    btn.classList.toggle('is-speaking', speaking);
+    btn.setAttribute('aria-pressed', String(speaking));
+    btn.setAttribute('aria-label', speaking ? tr('lesson.stopAudioAria') : tr('lesson.listenAria'));
+  }
+
+  function getSpeechTextForStep(def, step) {
+    if (step === 1) {
+      return `${tr('lesson.step1Kicker')}. ${tr(def.card1Key)}`;
+    }
+    if (step === 2) {
+      const extra = def.card2SpeechKey ? tr(def.card2SpeechKey) : tr(def.card2TextKey);
+      return `${tr('lesson.step2Kicker')}. ${extra}`;
+    }
+    return `${tr('lesson.step3Kicker')}. ${tr(def.card3Key)}`;
+  }
+
+  function toggleSpeak() {
+    if (!activeState || !isSpeechSupported()) return;
+
+    if (activeState.isSpeaking) {
+      stopSpeech();
+      return;
+    }
+
+    stopSpeech();
+
+    const text = getSpeechTextForStep(activeState.def, activeState.step);
+    const langCode = getLang() === 'en' ? 'en-US' : 'pt-BR';
+
+    try {
+      const utterance = new global.SpeechSynthesisUtterance(text);
+      utterance.lang = langCode;
+      utterance.rate = 0.98;
+      utterance.onend = () => {
+        if (activeState) {
+          activeState.isSpeaking = false;
+          updateAudioButtonUI();
+        }
+      };
+      utterance.onerror = () => {
+        if (activeState) {
+          activeState.isSpeaking = false;
+          updateAudioButtonUI();
+        }
+      };
+      activeState.isSpeaking = true;
+      updateAudioButtonUI();
+      global.speechSynthesis.speak(utterance);
+    } catch (err) {
+      console.warn('[MatbenMiniLesson] Não foi possível reproduzir áudio TTS:', err);
+      if (activeState) {
+        activeState.isSpeaking = false;
+        updateAudioButtonUI();
+      }
+    }
+  }
+
+  function getFocusableElements(container) {
+    if (!container) return [];
+    const selector = 'button:not([disabled]):not([hidden]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    return Array.from(container.querySelectorAll(selector)).filter((el) => el.offsetParent !== null);
+  }
+
+  function renderCurrentCard() {
+    if (!activeState) return;
+    const {
+      moduleId,
+      def,
+      step,
+      backdrop,
+      titleEl,
+      progressEl,
+      dotsEl,
+      bodyEl,
+      skipBtn,
+      prevBtn,
+      nextBtn
+    } = activeState;
+
+    backdrop.setAttribute('aria-label', tr('lesson.modalAria'));
+    backdrop.dataset.step = String(step);
+    titleEl.textContent = tr(def.titleKey || `mod.${moduleId}.title`);
+    progressEl.textContent = tr('lesson.progress', { step, total: TOTAL_STEPS });
+
+    dotsEl.innerHTML = '';
+    for (let i = 1; i <= TOTAL_STEPS; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'mini-lesson-dot' + (i === step ? ' is-active' : (i < step ? ' is-done' : ''));
+      dot.setAttribute('aria-hidden', 'true');
+      dotsEl.appendChild(dot);
+    }
+
+    bodyEl.innerHTML = '';
+    bodyEl.scrollTop = 0;
+
+    const topRow = document.createElement('div');
+    topRow.className = 'mini-lesson-card-top';
+
+    const kicker = document.createElement('span');
+    kicker.className = `mini-lesson-kicker is-step-${step}`;
+    kicker.textContent = tr(`lesson.step${step}Kicker`);
+    topRow.appendChild(kicker);
+
+    if (isSpeechSupported()) {
+      const audioBtn = document.createElement('button');
+      audioBtn.type = 'button';
+      audioBtn.className = 'btn btn-secondary btn-audio';
+      audioBtn.dataset.lessonAction = 'audio';
+      audioBtn.addEventListener('click', toggleSpeak);
+      activeState.audioBtn = audioBtn;
+      updateAudioButtonUI();
+      topRow.appendChild(audioBtn);
+    } else {
+      activeState.audioBtn = null;
+    }
+
+    bodyEl.appendChild(topRow);
+
+    if (step === 1) {
+      const cardBox = document.createElement('div');
+      cardBox.className = 'mini-lesson-story-box';
+      const p = document.createElement('p');
+      p.className = 'mini-lesson-text';
+      p.textContent = tr(def.card1Key);
+      cardBox.appendChild(p);
+      bodyEl.appendChild(cardBox);
+    } else if (step === 2) {
+      const svgBox = document.createElement('div');
+      svgBox.className = 'mini-lesson-svg-box';
+      if (typeof def.renderSvg === 'function') {
+        const rendered = def.renderSvg(tr, global.MatbenI18n);
+        if (typeof rendered === 'string') {
+          svgBox.innerHTML = rendered;
+        } else if (rendered instanceof Node) {
+          svgBox.appendChild(rendered);
+        }
+      }
+      bodyEl.appendChild(svgBox);
+
+      if (def.card2TextKey) {
+        const caption = document.createElement('p');
+        caption.className = 'mini-lesson-caption';
+        caption.textContent = tr(def.card2TextKey);
+        bodyEl.appendChild(caption);
+      }
+    } else {
+      const tipBox = document.createElement('div');
+      tipBox.className = 'mini-lesson-tip-box';
+      const tipText = document.createElement('p');
+      tipText.className = 'mini-lesson-tip-text';
+      tipText.textContent = tr(def.card3Key);
+      tipBox.appendChild(tipText);
+      bodyEl.appendChild(tipBox);
+    }
+
+    // Rodapé de navegação
+    skipBtn.textContent = tr('lesson.skip');
+    skipBtn.hidden = step === TOTAL_STEPS;
+
+    prevBtn.textContent = tr('lesson.prev');
+    prevBtn.disabled = step === 1;
+
+    if (step < TOTAL_STEPS) {
+      nextBtn.textContent = tr('lesson.next');
+      nextBtn.className = 'btn btn-primary';
+      nextBtn.dataset.lessonAction = 'next';
+    } else {
+      nextBtn.textContent = tr('lesson.start');
+      nextBtn.className = 'btn btn-success';
+      nextBtn.dataset.lessonAction = 'start';
+    }
+  }
+
+  function close(markSeen) {
+    if (!activeState) return;
+    const state = activeState;
+    stopSpeech();
+
+    if (markSeen && global.MatbenStorage && typeof global.MatbenStorage.markLessonSeen === 'function') {
+      global.MatbenStorage.markLessonSeen(state.moduleId, true);
+    }
+
+    document.removeEventListener('keydown', state.onKeyDown);
+    if (typeof state.unsubscribeLang === 'function') {
+      state.unsubscribeLang();
+    }
+    state.backdrop.remove();
+    activeState = null;
+
+    if (state.previousFocus && typeof state.previousFocus.focus === 'function' && document.contains(state.previousFocus)) {
+      state.previousFocus.focus();
+    }
+  }
+
+  function goToStep(nextStep) {
+    if (!activeState) return;
+    const clamped = Math.max(1, Math.min(TOTAL_STEPS, nextStep));
+    if (clamped === activeState.step) return;
+    stopSpeech();
+    activeState.step = clamped;
+    renderCurrentCard();
+  }
+
+  function open(moduleId) {
+    const def = lessons[moduleId];
+    if (!def) {
+      console.warn('[MatbenMiniLesson] Mini aula não registrada para o módulo:', moduleId);
+      return false;
+    }
+
+    if (activeState) {
+      close(false);
+    }
+
+    const previousFocus = document.activeElement;
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'matben-mini-lesson-backdrop';
+    backdrop.className = 'mini-lesson-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'mini-lesson-title');
+    backdrop.dataset.module = moduleId;
+
+    const dialog = document.createElement('div');
+    dialog.className = 'mini-lesson-dialog';
+
+    // Cabeçalho
+    const header = document.createElement('div');
+    header.className = 'mini-lesson-header';
+
+    const headerLeft = document.createElement('div');
+    headerLeft.className = 'mini-lesson-header-left';
+
+    const titleEl = document.createElement('h2');
+    titleEl.id = 'mini-lesson-title';
+    titleEl.className = 'mini-lesson-title';
+
+    const progressWrap = document.createElement('div');
+    progressWrap.className = 'mini-lesson-progress-wrap';
+
+    const progressEl = document.createElement('span');
+    progressEl.className = 'mini-lesson-progress';
+    progressEl.id = 'mini-lesson-progress';
+
+    const dotsEl = document.createElement('div');
+    dotsEl.className = 'mini-lesson-dots';
+
+    progressWrap.append(progressEl, dotsEl);
+    headerLeft.append(titleEl, progressWrap);
+
+    const headerRight = document.createElement('div');
+    headerRight.className = 'mini-lesson-header-right';
+    if (global.MatbenUI && typeof global.MatbenUI.createLangSwitch === 'function') {
+      headerRight.appendChild(global.MatbenUI.createLangSwitch());
+    }
+
+    header.append(headerLeft, headerRight);
+
+    // Corpo
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'mini-lesson-body';
+
+    // Rodapé
+    const footer = document.createElement('div');
+    footer.className = 'mini-lesson-footer';
+
+    const skipBtn = document.createElement('button');
+    skipBtn.type = 'button';
+    skipBtn.className = 'btn btn-ghost mini-lesson-skip';
+    skipBtn.dataset.lessonAction = 'skip';
+    skipBtn.addEventListener('click', () => close(true));
+
+    const navGroup = document.createElement('div');
+    navGroup.className = 'mini-lesson-nav';
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'btn btn-secondary';
+    prevBtn.dataset.lessonAction = 'prev';
+    prevBtn.addEventListener('click', () => {
+      if (activeState && activeState.step > 1) {
+        goToStep(activeState.step - 1);
+      }
+    });
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'btn btn-primary';
+    nextBtn.dataset.lessonAction = 'next';
+    nextBtn.addEventListener('click', () => {
+      if (!activeState) return;
+      if (activeState.step < TOTAL_STEPS) {
+        goToStep(activeState.step + 1);
+      } else {
+        close(true);
+      }
+    });
+
+    navGroup.append(prevBtn, nextBtn);
+    footer.append(skipBtn, navGroup);
+
+    dialog.append(header, bodyEl, footer);
+    backdrop.appendChild(dialog);
+    document.body.appendChild(backdrop);
+
+    function onKeyDown(e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close(false);
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusables = getFocusableElements(dialog);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) {
+        close(false);
+      }
+    });
+
+    document.addEventListener('keydown', onKeyDown);
+
+    const unsubscribeLang = global.MatbenI18n && typeof global.MatbenI18n.onLangChange === 'function'
+      ? global.MatbenI18n.onLangChange(() => {
+        stopSpeech();
+        renderCurrentCard();
+      })
+      : null;
+
+    activeState = {
+      moduleId,
+      def,
+      step: 1,
+      isSpeaking: false,
+      previousFocus,
+      backdrop,
+      dialog,
+      titleEl,
+      progressEl,
+      dotsEl,
+      bodyEl,
+      skipBtn,
+      prevBtn,
+      nextBtn,
+      audioBtn: null,
+      onKeyDown,
+      unsubscribeLang
+    };
+
+    renderCurrentCard();
+    nextBtn.focus();
+    return true;
+  }
+
+  function register(moduleId, def) {
+    if (!moduleId || !def) return;
+    lessons[moduleId] = def;
+  }
+
+  function hasLesson(moduleId) {
+    return Boolean(lessons[moduleId]);
+  }
+
+  function maybeAutoOpen(moduleId) {
+    if (!hasLesson(moduleId)) return false;
+    const seen = global.MatbenStorage && typeof global.MatbenStorage.isLessonSeen === 'function'
+      ? global.MatbenStorage.isLessonSeen(moduleId)
+      : false;
+    if (!seen) {
+      return open(moduleId);
+    }
+    return false;
+  }
+
+  function isOpen() {
+    return Boolean(activeState);
+  }
+
+  // Cancelar fala ao sair da página
+  global.addEventListener('pagehide', stopSpeech);
+
+  const api = {
+    register,
+    hasLesson,
+    open,
+    close,
+    maybeAutoOpen,
+    isOpen,
+    stopSpeech,
+    isSpeechSupported
+  };
+
+  global.MatbenMiniLesson = api;
+})(window);

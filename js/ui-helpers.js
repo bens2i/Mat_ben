@@ -43,6 +43,27 @@
     return svg;
   }
 
+  function createLessonIcon() {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('width', '18');
+    svg.setAttribute('height', '18');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2.2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const p1 = document.createElementNS(svgNS, 'path');
+    p1.setAttribute('d', 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z');
+    const p2 = document.createElementNS(svgNS, 'path');
+    p2.setAttribute('d', 'M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z');
+    svg.append(p1, p2);
+    return svg;
+  }
+
   /**
    * Cria o alternador instantâneo de idioma PT | EN (área de toque >= 44x44px)
    */
@@ -257,6 +278,28 @@
     left.append(backLink, titleWrap);
 
     const right = createElement('div', 'module-topbar-right');
+
+    const hasMiniLesson = Boolean(
+      global.MatbenMiniLesson &&
+      typeof global.MatbenMiniLesson.hasLesson === 'function' &&
+      global.MatbenMiniLesson.hasLesson(moduleId)
+    );
+
+    if (hasMiniLesson) {
+      const reviewBtn = createElement('button', 'btn btn-secondary btn-review-lesson');
+      reviewBtn.type = 'button';
+      reviewBtn.id = 'btn-review-lesson';
+      reviewBtn.setAttribute('data-i18n-aria', 'lesson.reviewAria');
+      reviewBtn.setAttribute('aria-label', tr('lesson.reviewAria'));
+      const reviewLabel = createElement('span', '', tr('lesson.reviewBtn'));
+      reviewLabel.setAttribute('data-i18n', 'lesson.reviewBtn');
+      reviewBtn.append(createLessonIcon(), reviewLabel);
+      reviewBtn.addEventListener('click', () => {
+        global.MatbenMiniLesson.open(moduleId);
+      });
+      right.appendChild(reviewBtn);
+    }
+
     const progressPill = createElement('div', 'module-topbar-progress');
     progressPill.setAttribute('aria-live', 'polite');
 
@@ -291,6 +334,10 @@
 
     bar.append(left, right);
     container.appendChild(bar);
+
+    if (hasMiniLesson && config.autoOpenLesson !== false) {
+      global.MatbenMiniLesson.maybeAutoOpen(moduleId);
+    }
 
     return { updateProgress };
   }

@@ -108,6 +108,23 @@
       'ui.reset': 'Reiniciar',
       'ui.check': 'Verificar',
 
+      // Mini Aula (modal de 3 cartões + áudio TTS)
+      'lesson.reviewBtn': 'Rever aula',
+      'lesson.reviewAria': 'Rever a mini aula deste módulo',
+      'lesson.modalAria': 'Mini aula do módulo',
+      'lesson.progress': '{step}/{total}',
+      'lesson.step1Kicker': 'Ideia no mundo real',
+      'lesson.step2Kicker': 'Exemplo visual pronto',
+      'lesson.step3Kicker': 'Regra de ouro',
+      'lesson.prev': 'Anterior',
+      'lesson.next': 'Próximo',
+      'lesson.skip': 'Pular',
+      'lesson.start': 'Começar a testar',
+      'lesson.listen': 'Ouvir',
+      'lesson.stopAudio': 'Parar',
+      'lesson.listenAria': 'Ouvir este cartão em voz alta',
+      'lesson.stopAudioAria': 'Parar leitura em voz alta',
+
       // Módulo 1: Quadro de 10
       'dezena.title': 'Quadro de 10',
       'dezena.subtitle': 'Toque nos quadrados para montar até 20 e descobrir os amigos do 10.',
@@ -497,6 +514,23 @@
       'ui.clear': 'Clear',
       'ui.reset': 'Reset',
       'ui.check': 'Check',
+
+      // Mini-Lesson (3-card modal + TTS audio)
+      'lesson.reviewBtn': 'Review lesson',
+      'lesson.reviewAria': 'Review this module mini-lesson',
+      'lesson.modalAria': 'Module mini-lesson',
+      'lesson.progress': '{step}/{total}',
+      'lesson.step1Kicker': 'Real-world idea',
+      'lesson.step2Kicker': 'Worked visual example',
+      'lesson.step3Kicker': 'Golden rule',
+      'lesson.prev': 'Previous',
+      'lesson.next': 'Next',
+      'lesson.skip': 'Skip',
+      'lesson.start': 'Start exploring',
+      'lesson.listen': 'Listen',
+      'lesson.stopAudio': 'Stop',
+      'lesson.listenAria': 'Listen to this card aloud',
+      'lesson.stopAudioAria': 'Stop reading aloud',
 
       // Module 1: Ten-Frames
       'dezena.title': 'Ten-Frames',

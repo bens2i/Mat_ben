@@ -39,7 +39,7 @@
   function getDefaultProgress() {
     const base = {};
     for (const id of MODULE_IDS) {
-      base[id] = { completedChallenges: [], total: DEFAULT_TOTAL };
+      base[id] = { completedChallenges: [], total: DEFAULT_TOTAL, lessonSeen: false };
     }
     return base;
   }
@@ -54,6 +54,18 @@
 
     const validSet = new Set();
     let hadInvalidItem = entry.total !== DEFAULT_TOTAL;
+    let needsMigration = false;
+    let lessonSeen = false;
+
+    if (typeof entry.lessonSeen === 'boolean') {
+      lessonSeen = entry.lessonSeen;
+    } else if (entry.lessonSeen === undefined) {
+      lessonSeen = false;
+      needsMigration = true;
+    } else {
+      lessonSeen = false;
+      hadInvalidItem = true;
+    }
 
     for (const item of entry.completedChallenges) {
       if (Number.isInteger(item) && item >= 1 && item <= DEFAULT_TOTAL) {
@@ -69,9 +81,11 @@
     return {
       clean: {
         completedChallenges: Array.from(validSet).sort((a, b) => a - b),
-        total: DEFAULT_TOTAL
+        total: DEFAULT_TOTAL,
+        lessonSeen
       },
-      hadInvalidItem
+      hadInvalidItem,
+      needsMigration
     };
   }
 
@@ -109,20 +123,24 @@
 
       const normalized = {};
       let hadInvalidField = false;
+      let needsMigration = false;
 
       for (const id of MODULE_IDS) {
         const result = sanitizeModuleEntry(parsed[id]);
         if (result) {
           normalized[id] = result.clean;
           if (result.hadInvalidItem) hadInvalidField = true;
+          if (result.needsMigration) needsMigration = true;
         } else {
-          normalized[id] = { completedChallenges: [], total: DEFAULT_TOTAL };
+          normalized[id] = { completedChallenges: [], total: DEFAULT_TOTAL, lessonSeen: false };
           hadInvalidField = true;
         }
       }
 
       if (hadInvalidField) {
         console.warn('[MatbenStorage] Dados parciais ou inválidos em matben_progress_v1. Restaurando schema padrão.');
+        safeWrite(normalized);
+      } else if (needsMigration) {
         safeWrite(normalized);
       }
 
@@ -175,9 +193,29 @@
     return progress[moduleId].completedChallenges.includes(Number(challengeNumber));
   }
 
+  function isLessonSeen(moduleId) {
+    if (!MODULE_IDS.includes(moduleId)) return false;
+    const progress = loadProgress();
+    return Boolean(progress[moduleId] && progress[moduleId].lessonSeen);
+  }
+
+  function markLessonSeen(moduleId, seen) {
+    if (!MODULE_IDS.includes(moduleId)) {
+      console.warn('[MatbenStorage] Módulo desconhecido para lessonSeen:', moduleId);
+      return loadProgress();
+    }
+    const nextValue = seen === undefined ? true : Boolean(seen);
+    const progress = loadProgress();
+    if (progress[moduleId].lessonSeen !== nextValue) {
+      progress[moduleId].lessonSeen = nextValue;
+      safeWrite(progress);
+    }
+    return progress;
+  }
+
   function getModuleStats(moduleId, cachedProgress) {
     const progress = cachedProgress || loadProgress();
-    const entry = progress[moduleId] || { completedChallenges: [], total: DEFAULT_TOTAL };
+    const entry = progress[moduleId] || { completedChallenges: [], total: DEFAULT_TOTAL, lessonSeen: false };
     const completed = entry.completedChallenges.length;
     const total = entry.total || DEFAULT_TOTAL;
     const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
@@ -185,7 +223,8 @@
       completed,
       total,
       percent,
-      completedChallenges: entry.completedChallenges.slice()
+      completedChallenges: entry.completedChallenges.slice(),
+      lessonSeen: Boolean(entry.lessonSeen)
     };
   }
 
@@ -260,6 +299,8 @@
     saveProgress,
     completeChallenge,
     isChallengeCompleted,
+    isLessonSeen,
+    markLessonSeen,
     getModuleStats,
     getCycleStats,
     getOverallStats,
