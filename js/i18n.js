@@ -192,6 +192,14 @@
       'lesson.geometria.svgPerimTitle': 'PERÍMETRO (borda)',
       'lesson.geometria.svgPerimEq': '3 + 2 + 3 + 2 = 10 u',
 
+      // Mini Aula — Módulo 9: Relógio e Régua
+      'lesson.medidas.card1': 'O relógio mede o tempo em horas e minutos, e a régua mede tamanhos em centímetros e milímetros. Nos dois, os risquinhos menores mostram as divisões entre os números grandes.',
+      'lesson.medidas.card2Text': 'No relógio (03:15), o ponteiro curto marca a hora (3) e o longo azul marca os minutos (15). Na régua, 1 cm tem 10 mm, então 2,5 cm = 25 mm.',
+      'lesson.medidas.card3': 'No relógio, cada número grande vale 5 minutos para o ponteiro longo; na régua, cada 1 cm vale sempre 10 mm!',
+      'lesson.medidas.svgHour': 'Curto: hora (3)',
+      'lesson.medidas.svgMin': 'Longo: min (15)',
+      'lesson.medidas.svgRulerTitle': '1 cm = 10 mm',
+
       // Módulo 1: Quadro de 10
       'dezena.title': 'Quadro de 10',
       'dezena.subtitle': 'Toque nos quadrados para montar até 20 e descobrir os amigos do 10.',
@@ -665,6 +673,14 @@
       'lesson.geometria.svgAreaEq': '6 squares = 6 sq u',
       'lesson.geometria.svgPerimTitle': 'PERIMETER (border)',
       'lesson.geometria.svgPerimEq': '3 + 2 + 3 + 2 = 10 u',
+
+      // Mini-Lesson — Module 9: Clock & Ruler
+      'lesson.medidas.card1': 'A clock measures time in hours and minutes, and a ruler measures length in centimeters and millimeters. On both tools, smaller ticks show the parts between big numbers.',
+      'lesson.medidas.card2Text': 'On the clock (03:15), the short hand points to the hour (3) and the long blue hand shows minutes (15). On the ruler, 1 cm = 10 mm, so 2.5 cm = 25 mm.',
+      'lesson.medidas.card3': 'On a clock, each big number equals 5 minutes for the long hand; on a ruler, every 1 cm always equals 10 mm!',
+      'lesson.medidas.svgHour': 'Short: hour (3)',
+      'lesson.medidas.svgMin': 'Long: min (15)',
+      'lesson.medidas.svgRulerTitle': '1 cm = 10 mm',
 
       // Module 1: Ten-Frames
       'dezena.title': 'Ten-Frames',

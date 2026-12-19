@@ -794,6 +794,51 @@
     }
   });
 
+  register('medidas', {
+    titleKey: 'medidas.title',
+    card1Key: 'lesson.medidas.card1',
+    card2TextKey: 'lesson.medidas.card2Text',
+    card3Key: 'lesson.medidas.card3',
+    renderSvg: (t, i18n) => {
+      const cmLabel = `${i18n.formatNumber(2.5, 1)} cm = 25 mm`;
+      let rulerTicks = '';
+      for (let mm = 0; mm <= 30; mm++) {
+        const x = 232 + mm * 5.2;
+        const isCm = mm % 10 === 0;
+        const isHalf = mm % 5 === 0 && !isCm;
+        const h = isCm ? 20 : (isHalf ? 14 : 9);
+        rulerTicks += `<line x1="${x.toFixed(1)}" y1="104" x2="${x.toFixed(1)}" y2="${104 + h}" stroke="${isCm ? '#0F172A' : '#64748B'}" stroke-width="${isCm ? 2 : 1.2}"/>`;
+        if (isCm) {
+          rulerTicks += `<text x="${x.toFixed(1)}" y="140" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#0F172A">${mm / 10}</text>`;
+        }
+      }
+      return `
+        <svg viewBox="0 0 420 205" width="100%" role="img" aria-label="03:15 | ${cmLabel}">
+          <rect x="12" y="10" width="186" height="184" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+          <circle cx="105" cy="86" r="56" fill="#FFFFFF" stroke="#0E7490" stroke-width="4.5"/>
+          <text x="105" y="45" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">12</text>
+          <text x="148" y="90" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">3</text>
+          <text x="105" y="135" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">6</text>
+          <text x="62" y="90" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">9</text>
+          <line x1="105" y1="86" x2="132" y2="91" stroke="#0F172A" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="105" y1="86" x2="144" y2="86" stroke="#2563EB" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="105" cy="86" r="4.5" fill="#0E7490"/>
+          <text x="105" y="162" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">${t('lesson.medidas.svgHour')}</text>
+          <text x="105" y="179" text-anchor="middle" font-size="11" font-weight="800" fill="#1D4ED8">${t('lesson.medidas.svgMin')}</text>
+
+          <rect x="210" y="10" width="198" height="184" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+          <text x="309" y="34" text-anchor="middle" font-size="12.5" font-weight="800" fill="#155E75">${t('lesson.medidas.svgRulerTitle')}</text>
+          <rect x="232" y="54" width="130" height="24" rx="5" fill="#0E7490"/>
+          <circle cx="362" cy="66" r="7" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/>
+          <line x1="362" y1="78" x2="362" y2="146" stroke="#2563EB" stroke-width="1.8" stroke-dasharray="3 2"/>
+          <rect x="224" y="104" width="172" height="44" rx="6" fill="#FEFCE8" stroke="#CA8A04" stroke-width="1.8"/>
+          ${rulerTicks}
+          <text x="309" y="177" text-anchor="middle" font-family="monospace" font-size="12.5" font-weight="800" fill="#0F172A">${cmLabel}</text>
+        </svg>
+      `;
+    }
+  });
+
   // Cancelar fala ao sair da página
   global.addEventListener('pagehide', stopSpeech);
 
