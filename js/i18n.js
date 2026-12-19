@@ -142,6 +142,15 @@
       'lesson.base10.svgRod': '1 barra (1 D)',
       'lesson.base10.svgEq': '10 U = 1 D (10)',
 
+      // Mini Aula — Módulo 3: Retângulo de Multiplicação
+      'lesson.multiplicacao.card1': 'Pense em uma barra de chocolate cheia de fileiras iguais. Em vez de decorar a tabuada, você pode contar o retângulo inteiro ou parti-lo em dois pedaços fáceis.',
+      'lesson.multiplicacao.card2Text': 'O retângulo 6 × 7 foi cortado em 6 × 5 = 30 e 6 × 2 = 12. Somando as partes: 30 + 12 = 42.',
+      'lesson.multiplicacao.card3': 'Esqueceu uma conta difícil como 6 × 7? Corte em 5 + 2 — a tabuada do 5 e do 2 quase sempre salva!',
+      'lesson.multiplicacao.svgRows': '6 linhas',
+      'lesson.multiplicacao.svgPartA': '6 × 5 = 30',
+      'lesson.multiplicacao.svgPartB': '6 × 2 = 12',
+      'lesson.multiplicacao.svgSum': '6 × 7 = 30 + 12 = 42',
+
       // Módulo 1: Quadro de 10
       'dezena.title': 'Quadro de 10',
       'dezena.subtitle': 'Toque nos quadrados para montar até 20 e descobrir os amigos do 10.',
@@ -565,6 +574,15 @@
       'lesson.base10.svgAction': 'Group 10',
       'lesson.base10.svgRod': '1 rod (1 ten)',
       'lesson.base10.svgEq': '10 ones = 1 ten (10)',
+
+      // Mini-Lesson — Module 3: Multiplication Area
+      'lesson.multiplicacao.card1': 'Think of a chocolate bar made of equal rows. Instead of memorizing times tables, you can see the whole rectangle or split it into two easy pieces.',
+      'lesson.multiplicacao.card2Text': 'The 6 × 7 rectangle is split into 6 × 5 = 30 and 6 × 2 = 12. Adding both parts gives 30 + 12 = 42.',
+      'lesson.multiplicacao.card3': 'Stuck on a tricky product like 6 × 7? Split 7 into 5 + 2 — the 5s and 2s facts are always easy!',
+      'lesson.multiplicacao.svgRows': '6 rows',
+      'lesson.multiplicacao.svgPartA': '6 × 5 = 30',
+      'lesson.multiplicacao.svgPartB': '6 × 2 = 12',
+      'lesson.multiplicacao.svgSum': '6 × 7 = 30 + 12 = 42',
 
       // Module 1: Ten-Frames
       'dezena.title': 'Ten-Frames',

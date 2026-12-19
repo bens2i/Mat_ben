@@ -579,6 +579,46 @@
     }
   });
 
+  register('multiplicacao', {
+    titleKey: 'mult.title',
+    card1Key: 'lesson.multiplicacao.card1',
+    card2TextKey: 'lesson.multiplicacao.card2Text',
+    card3Key: 'lesson.multiplicacao.card3',
+    renderSvg: (t) => {
+      let gridCells = '';
+      const cellW = 24;
+      const cellH = 18;
+      const gap = 3;
+      const startX = 104;
+      const startY = 30;
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 7; c++) {
+          const isPartB = c >= 5;
+          const extraGap = isPartB ? 12 : 0;
+          const x = startX + c * (cellW + gap) + extraGap;
+          const y = startY + r * (cellH + gap);
+          const fill = isPartB ? '#B45309' : '#0E7490';
+          gridCells += `<rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" rx="3.5" fill="${fill}"/>`;
+        }
+      }
+      return `
+        <svg viewBox="0 0 420 220" width="100%" role="img" aria-label="${t('lesson.multiplicacao.svgSum')}">
+          <text x="170" y="21" text-anchor="middle" font-size="13" font-weight="800" fill="#155E75">5</text>
+          <text x="275" y="21" text-anchor="middle" font-size="13" font-weight="800" fill="#92400E">2</text>
+          <text x="54" y="96" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">${t('lesson.multiplicacao.svgRows')}</text>
+          ${gridCells}
+          <line x1="242" y1="24" x2="242" y2="160" stroke="#0F172A" stroke-width="2" stroke-dasharray="4 3"/>
+          <rect x="92" y="164" width="110" height="24" rx="12" fill="#ECFEFF" stroke="#A5F3FC" stroke-width="1.5"/>
+          <text x="147" y="180" text-anchor="middle" font-family="monospace" font-size="12.5" font-weight="800" fill="#155E75">${t('lesson.multiplicacao.svgPartA')}</text>
+          <text x="216" y="181" text-anchor="middle" font-size="15" font-weight="800" fill="#475569">+</text>
+          <rect x="230" y="164" width="110" height="24" rx="12" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5"/>
+          <text x="285" y="180" text-anchor="middle" font-family="monospace" font-size="12.5" font-weight="800" fill="#92400E">${t('lesson.multiplicacao.svgPartB')}</text>
+          <text x="210" y="210" text-anchor="middle" font-family="monospace" font-size="16.5" font-weight="800" fill="#0F172A">${t('lesson.multiplicacao.svgSum')}</text>
+        </svg>
+      `;
+    }
+  });
+
   // Cancelar fala ao sair da página
   global.addEventListener('pagehide', stopSpeech);
 
