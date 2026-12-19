@@ -839,6 +839,48 @@
     }
   });
 
+  register('graficos', {
+    titleKey: 'graf.title',
+    card1Key: 'lesson.graficos.card1',
+    card2TextKey: 'lesson.graficos.card2Text',
+    card3Key: 'lesson.graficos.card3',
+    renderSvg: (t) => {
+      const cols = [
+        { count: 4, color: '#DC2626', label: t('graf.cat0') },
+        { count: 2, color: '#D97706', label: t('graf.cat1') },
+        { count: 3, color: '#7C3AED', label: t('graf.cat2') }
+      ];
+      let barsSvg = '';
+      cols.forEach((col, idx) => {
+        const x = 34 + idx * 54;
+        for (let b = 0; b < col.count; b++) {
+          const y = 128 - b * 20;
+          barsSvg += `<rect x="${x}" y="${y}" width="36" height="16" rx="4" fill="${col.color}"/>`;
+        }
+        barsSvg += `<text x="${x + 18}" y="${122 - (col.count - 1) * 20}" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="${col.color}">${col.count}</text>`;
+        barsSvg += `<text x="${x + 18}" y="164" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${col.label}</text>`;
+      });
+      return `
+        <svg viewBox="0 0 420 205" width="100%" role="img" aria-label="${t('lesson.graficos.svgChartTitle')} | ${t('lesson.graficos.svgChance')}">
+          <rect x="12" y="10" width="192" height="184" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+          <text x="108" y="32" text-anchor="middle" font-size="12" font-weight="800" fill="#1D4ED8">${t('lesson.graficos.svgChartTitle')}</text>
+          <line x1="26" y1="148" x2="190" y2="148" stroke="#94A3B8" stroke-width="2"/>
+          ${barsSvg}
+
+          <rect x="216" y="10" width="192" height="184" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+          <text x="312" y="32" text-anchor="middle" font-size="12" font-weight="800" fill="#1D4ED8">${t('lesson.graficos.svgSpinnerTitle')}</text>
+          <circle cx="312" cy="100" r="50" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/>
+          <path d="M312,100 L312,50 A50,50 0 0,1 362,100 Z" fill="#D97706" stroke="#FFFFFF" stroke-width="2"/>
+          <line x1="312" y1="50" x2="312" y2="150" stroke="#FFFFFF" stroke-width="2"/>
+          <line x1="262" y1="100" x2="362" y2="100" stroke="#FFFFFF" stroke-width="2"/>
+          <circle cx="312" cy="100" r="8" fill="#0F172A" stroke="#FFFFFF" stroke-width="2"/>
+          <polygon points="312,42 305,54 319,54" fill="#0F172A"/>
+          <text x="312" y="176" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F172A">${t('lesson.graficos.svgChance')}</text>
+        </svg>
+      `;
+    }
+  });
+
   // Cancelar fala ao sair da página
   global.addEventListener('pagehide', stopSpeech);
 

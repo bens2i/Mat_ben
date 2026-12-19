@@ -200,6 +200,14 @@
       'lesson.medidas.svgMin': 'Longo: min (15)',
       'lesson.medidas.svgRulerTitle': '1 cm = 10 mm',
 
+      // Mini Aula — Módulo 10: Gráficos e Roleta
+      'lesson.graficos.card1': 'Gráficos de barras transformam pesquisas em torres para comparar quantidades num instante. Já uma roleta mostra chance: quanto mais fatias de uma cor, mais fácil ela sair.',
+      'lesson.graficos.card2Text': 'Nas barras, Maçã (4) é a torre mais alta; na roleta, 3 de 4 fatias azuis dão 75% de chance ao azul contra 25% do âmbar.',
+      'lesson.graficos.card3': 'Quanto mais vezes você gira a roleta, mais o resultado real se aproxima da chance esperada!',
+      'lesson.graficos.svgChartTitle': 'Barras (altura = total)',
+      'lesson.graficos.svgSpinnerTitle': 'Roleta (3/4 Azul = 75%)',
+      'lesson.graficos.svgChance': 'Azul 75% • Âmbar 25%',
+
       // Módulo 1: Quadro de 10
       'dezena.title': 'Quadro de 10',
       'dezena.subtitle': 'Toque nos quadrados para montar até 20 e descobrir os amigos do 10.',
@@ -681,6 +689,14 @@
       'lesson.medidas.svgHour': 'Short: hour (3)',
       'lesson.medidas.svgMin': 'Long: min (15)',
       'lesson.medidas.svgRulerTitle': '1 cm = 10 mm',
+
+      // Mini-Lesson — Module 10: Bar Charts & Spinner
+      'lesson.graficos.card1': 'Bar charts turn survey counts into towers so you can compare totals in a glance. A spinner shows chance: the more slices a color has, the more likely it is to land there.',
+      'lesson.graficos.card2Text': 'In the chart, Apple (4) is the tallest bar; on the spinner, 3 of 4 blue slices give Blue a 75% chance versus 25% for Amber.',
+      'lesson.graficos.card3': 'The more times you spin the wheel, the closer the observed results get to the expected chance!',
+      'lesson.graficos.svgChartTitle': 'Bars (height = total)',
+      'lesson.graficos.svgSpinnerTitle': 'Spinner (3/4 Blue = 75%)',
+      'lesson.graficos.svgChance': 'Blue 75% • Amber 25%',
 
       // Module 1: Ten-Frames
       'dezena.title': 'Ten-Frames',
