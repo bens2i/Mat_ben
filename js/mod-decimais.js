@@ -27,28 +27,64 @@
   };
 
   const CHALLENGES = [
-    {
-      id: 1,
-      target: 1.50,
-      forbidOne: false,
-      getInstruction: () => t('decimais.c1', { target: fmtCur(1.50) }),
-      successKey: 'decimais.success1'
-    },
-    {
-      id: 2,
-      target: 2.75,
-      forbidOne: false,
-      getInstruction: () => t('decimais.c2', { target: fmtCur(2.75) }),
-      successKey: 'decimais.success2'
-    },
-    {
-      id: 3,
-      target: 1.35,
-      forbidOne: true,
-      getInstruction: () => t('decimais.c3', { target: fmtCur(1.35), one: fmtCur(1.00) }),
-      successKey: 'decimais.success3'
-    }
+    { id: 1, level: 'easy', target: 1.50, getInstruction: () => t('decimais.c1', { target: fmtCur(1.50) }), successKey: 'decimais.success1' },
+    { id: 2, level: 'easy', target: 0.75, getInstruction: () => t('decimais.c2', { target: fmtCur(0.75) }), successKey: 'decimais.success2' },
+    { id: 3, level: 'easy', target: 2.30, getInstruction: () => t('decimais.c3', { target: fmtCur(2.30) }), successKey: 'decimais.success3' },
+    { id: 4, level: 'medium', target: 2.75, getInstruction: () => t('decimais.c4', { target: fmtCur(2.75) }), successKey: 'decimais.success4' },
+    { id: 5, level: 'medium', target: 1.35, forbidOne: true, getInstruction: () => t('decimais.c5', { target: fmtCur(1.35), one: fmtCur(1.00) }), successKey: 'decimais.success5' },
+    { id: 6, level: 'medium', target: 1.85, maxCoins: 5, getInstruction: () => t('decimais.c6', { target: fmtCur(1.85) }), successKey: 'decimais.success6' },
+    { id: 7, level: 'medium', target: 3.00, initialCoins: [100, 25, 10, 5], getInstruction: () => t('decimais.c7', { start: fmtCur(1.40), target: fmtCur(3.00) }), successKey: 'decimais.success7' },
+    { id: 8, level: 'hard', target: 2.15, forbidOne: true, getInstruction: () => t('decimais.c8', { target: fmtCur(2.15), one: fmtCur(1.00) }), successKey: 'decimais.success8' },
+    { id: 9, level: 'hard', target: 1.25, exactCoins: 5, getInstruction: () => t('decimais.c9', { target: fmtCur(1.25) }), successKey: 'decimais.success9' },
+    { id: 10, level: 'hard', target: 1.65, cost: 3.35, paid: 5.00, getInstruction: () => t('decimais.c10', { cost: fmtCur(3.35), paid: fmtCur(5.00) }), successKey: 'decimais.success10' }
   ];
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function generateRandomChallenge(prev) {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const pick = randInt(0, 2);
+      let ch;
+      if (pick === 0) {
+        const cents = randInt(7, 93) * 5;
+        const target = cents / 100;
+        ch = {
+          sig: `b-${cents}`,
+          target,
+          getInstruction: () => t('decimais.randBuild', { target: fmtCur(target) })
+        };
+      } else if (pick === 1) {
+        const cents = randInt(21, 49) * 5;
+        const target = cents / 100;
+        ch = {
+          sig: `no1-${cents}`,
+          target,
+          forbidOne: true,
+          getInstruction: () => t('decimais.randNoOne', { target: fmtCur(target), one: fmtCur(1.00) })
+        };
+      } else {
+        const costCents = randInt(23, 89) * 5;
+        const cost = costCents / 100;
+        const paid = 5.00;
+        const target = (500 - costCents) / 100;
+        ch = {
+          sig: `ch-${costCents}`,
+          target,
+          cost,
+          paid,
+          getInstruction: () => t('decimais.randChange', { cost: fmtCur(cost), paid: fmtCur(paid) })
+        };
+      }
+      if (!prev || prev.sig !== ch.sig) return ch;
+    }
+    return {
+      sig: 'b-185',
+      target: 1.85,
+      getInstruction: () => t('decimais.randBuild', { target: fmtCur(1.85) })
+    };
+  }
 
   const eqMain = document.getElementById('dec-eq-main');
   const eqSub = document.getElementById('dec-eq-sub');
@@ -72,10 +108,13 @@
     container: document.getElementById('challenge-container'),
     freeInstructionKey: 'decimais.freeInstruction',
     challenges: CHALLENGES,
+    onGenerateRandom: generateRandomChallenge,
     onHeaderUpdate: () => headerApi.updateProgress(),
     onModeChange: (mode, activeChallenge) => {
       state.activeChallenge = activeChallenge;
-      state.coins = [];
+      state.coins = activeChallenge && activeChallenge.initialCoins
+        ? activeChallenge.initialCoins.slice()
+        : [];
       render();
     }
   });
@@ -112,8 +151,15 @@
     if (Math.abs(diff) < EPS) {
       if (ch.forbidOne && state.coins.includes(100)) {
         challengeCtrl.showHint(t('decimais.hintNoOne', { one: fmtCur(1.00) }));
+      } else if (ch.maxCoins && state.coins.length > ch.maxCoins) {
+        challengeCtrl.showHint(t('decimais.hintMaxCoins', { target: fmtCur(ch.target), max: ch.maxCoins, count: state.coins.length }));
+      } else if (ch.exactCoins && state.coins.length !== ch.exactCoins) {
+        challengeCtrl.showHint(t('decimais.hintExactCoins', { target: fmtCur(ch.target), exact: ch.exactCoins, count: state.coins.length }));
       } else {
-        challengeCtrl.markCurrentCompleted(t(ch.successKey, { target: fmtCur(ch.target) }));
+        const successFn = ch.successKey
+          ? () => t(ch.successKey, { target: fmtCur(ch.target), one: fmtCur(1.00), cost: ch.cost ? fmtCur(ch.cost) : '', paid: ch.paid ? fmtCur(ch.paid) : '' })
+          : () => t('decimais.successRand', { target: fmtCur(ch.target) });
+        challengeCtrl.markCurrentCompleted(successFn);
       }
       return;
     }
