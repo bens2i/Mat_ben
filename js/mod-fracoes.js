@@ -68,58 +68,139 @@
     return `${expr} = ${formatExact(exact)}`;
   }
 
+  function makeOnlyDenomChallenge(id, level, denom, rail, initA, lockA, targetVal, targetLabel, instructionKey, successKey) {
+    return {
+      id, level, instructionKey, successKey,
+      initial: { A: initA, B: [], selected: rail, lockA },
+      check: (s) => {
+        const pieces = s.rails[rail];
+        return pieces.length > 0 && pieces.every((d) => d === denom) && approxEqual(sumPiecesFloat(pieces), targetVal);
+      },
+      hint: (s) => {
+        const pieces = s.rails[rail];
+        const sum = sumPiecesFloat(pieces);
+        const sumStr = formatExact(sumPiecesExact(pieces));
+        if (pieces.some((d) => d !== denom)) return t('fracoes.hintOnlyDenom', { d: denom, rail });
+        if (sum < targetVal - EPS) return t('fracoes.hintLessTarget', { rail, sum: sumStr, target: targetLabel });
+        return t('fracoes.hintMoreTarget', { rail, sum: sumStr, target: targetLabel });
+      }
+    };
+  }
+
+  function makeEquivChallenge(id, level, initA, forbidDenom, targetLabel, instructionKey, successKey) {
+    const targetVal = sumPiecesFloat(initA);
+    return {
+      id, level, instructionKey, successKey,
+      initial: { A: initA, B: [], selected: 'B', lockA: true },
+      check: (s) => {
+        const pieces = s.rails.B;
+        return pieces.length >= 2 && !pieces.includes(forbidDenom) && approxEqual(sumPiecesFloat(pieces), targetVal);
+      },
+      hint: (s) => {
+        const pieces = s.rails.B;
+        const sum = sumPiecesFloat(pieces);
+        const sumStr = formatExact(sumPiecesExact(pieces));
+        if (pieces.includes(forbidDenom)) return t('fracoes.hintNoForbid', { target: targetLabel, forbid: forbidDenom });
+        if (sum < targetVal - EPS) return t('fracoes.hintLessTarget', { rail: 'B', sum: sumStr, target: targetLabel });
+        return t('fracoes.hintMoreTarget', { rail: 'B', sum: sumStr, target: targetLabel });
+      }
+    };
+  }
+
+  function makeMixChallenge(id, level, targetVal, targetLabel, instructionKey, successKey, extraRule) {
+    return {
+      id, level, instructionKey, successKey,
+      initial: { A: [], B: [], selected: 'A', lockA: false },
+      check: (s) => {
+        const pieces = s.rails.A;
+        const sum = sumPiecesFloat(pieces);
+        const distinct = new Set(pieces).size;
+        if (!approxEqual(sum, targetVal) || distinct < 2) return false;
+        if (extraRule === 'halfAndMore') return pieces.includes(2) && pieces.length >= 3;
+        return true;
+      },
+      hint: (s) => {
+        const pieces = s.rails.A;
+        const sum = sumPiecesFloat(pieces);
+        const sumStr = formatExact(sumPiecesExact(pieces));
+        const distinct = new Set(pieces).size;
+        if (approxEqual(sum, targetVal)) {
+          if (extraRule === 'halfAndMore') return t('fracoes.hintNeedHalfAndMore');
+          if (distinct < 2) return t('fracoes.hintNeedDiff', { target: targetLabel });
+        }
+        if (sum < targetVal - EPS) return t('fracoes.hintLessTarget', { rail: 'A', sum: sumStr, target: targetLabel });
+        return t('fracoes.hintMoreTarget', { rail: 'A', sum: sumStr, target: targetLabel });
+      }
+    };
+  }
+
   const CHALLENGES = [
-    {
-      id: 1,
-      instructionKey: 'fracoes.c1',
-      initial: { A: [], B: [], selected: 'A', lockA: false },
-      check: (s) => {
-        const sumA = sumPiecesFloat(s.rails.A);
-        return s.rails.A.length > 0 && s.rails.A.every((d) => d === 4) && approxEqual(sumA, 1);
-      },
-      hint: (s) => {
-        if (s.rails.A.some((d) => d !== 4)) return t('fracoes.hint1Only4');
-        if (sumPiecesFloat(s.rails.A) < 1 - EPS) return t('fracoes.hint1More', { n: s.rails.A.length });
-        return t('fracoes.hint1Over');
-      },
-      successKey: 'fracoes.success1'
-    },
-    {
-      id: 2,
-      instructionKey: 'fracoes.c2',
-      initial: { A: [2], B: [], selected: 'B', lockA: true },
-      check: (s) => {
-        const sumA = sumPiecesFloat(s.rails.A);
-        const sumB = sumPiecesFloat(s.rails.B);
-        return s.rails.B.length >= 2 && !s.rails.B.includes(2) && approxEqual(sumA, sumB);
-      },
-      hint: (s) => {
-        if (s.rails.B.includes(2)) return t('fracoes.hint2NoHalf');
-        if (sumPiecesFloat(s.rails.B) < 0.5 - EPS) return t('fracoes.hint2Less');
-        return t('fracoes.hint2More');
-      },
-      successKey: 'fracoes.success2'
-    },
-    {
-      id: 3,
-      instructionKey: 'fracoes.c3',
-      initial: { A: [], B: [], selected: 'A', lockA: false },
-      check: (s) => {
-        const sumA = sumPiecesFloat(s.rails.A);
-        const distinct = new Set(s.rails.A).size;
-        return distinct >= 2 && approxEqual(sumA, 0.75);
-      },
-      hint: (s) => {
-        const sumA = sumPiecesFloat(s.rails.A);
-        const distinct = new Set(s.rails.A).size;
-        const sumStr = formatExact(sumPiecesExact(s.rails.A));
-        if (approxEqual(sumA, 0.75) && distinct < 2) return t('fracoes.hint3Diff');
-        if (sumA < 0.75 - EPS) return t('fracoes.hint3Less', { sum: sumStr });
-        return t('fracoes.hint3More', { sum: sumStr });
-      },
-      successKey: 'fracoes.success3'
-    }
+    makeOnlyDenomChallenge(1, 'easy', 4, 'A', [], false, 1, '1', 'fracoes.c1', 'fracoes.success1'),
+    makeOnlyDenomChallenge(2, 'easy', 3, 'A', [], false, 1, '1', 'fracoes.c2', 'fracoes.success2'),
+    makeEquivChallenge(3, 'easy', [2], 2, '1/2', 'fracoes.c3', 'fracoes.success3'),
+    makeMixChallenge(4, 'medium', 0.75, '3/4', 'fracoes.c4', 'fracoes.success4'),
+    makeEquivChallenge(5, 'medium', [3], 3, '1/3', 'fracoes.c5', 'fracoes.success5'),
+    makeEquivChallenge(6, 'medium', [5, 5], 5, '2/5', 'fracoes.c6', 'fracoes.success6'),
+    makeMixChallenge(7, 'medium', 1, '1', 'fracoes.c7', 'fracoes.success7', 'halfAndMore'),
+    makeMixChallenge(8, 'hard', 5 / 6, '5/6', 'fracoes.c8', 'fracoes.success8'),
+    makeMixChallenge(9, 'hard', 0.875, '7/8', 'fracoes.c9', 'fracoes.success9'),
+    makeOnlyDenomChallenge(10, 'hard', 8, 'B', [4, 4, 4], true, 0.75, '3/4', 'fracoes.c10', 'fracoes.success10')
   ];
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function generateRandomChallenge(prev) {
+    const equivPool = [
+      { A: [2], forbid: 2, label: '1/2' },
+      { A: [3], forbid: 3, label: '1/3' },
+      { A: [3, 3], forbid: 3, label: '2/3' },
+      { A: [4], forbid: 4, label: '1/4' },
+      { A: [4, 4, 4], forbid: 4, label: '3/4' },
+      { A: [5], forbid: 5, label: '1/5' },
+      { A: [5, 5], forbid: 5, label: '2/5' },
+      { A: [5, 5, 5], forbid: 5, label: '3/5' }
+    ];
+    const mixPool = [
+      { val: 0.75, label: '3/4' },
+      { val: 5 / 6, label: '5/6' },
+      { val: 0.875, label: '7/8' },
+      { val: 0.7, label: '7/10' },
+      { val: 0.9, label: '9/10' },
+      { val: 1, label: '1' }
+    ];
+
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const pick = randInt(0, 2);
+      let ch;
+      if (pick === 0) {
+        const d = DENOMINATORS[randInt(0, DENOMINATORS.length - 1)];
+        const base = makeOnlyDenomChallenge(0, 'easy', d, 'A', [], false, 1, '1', null, null);
+        ch = Object.assign(base, {
+          sig: `w-${d}`,
+          getInstruction: () => t('fracoes.randWhole', { d })
+        });
+      } else if (pick === 1) {
+        const item = equivPool[randInt(0, equivPool.length - 1)];
+        const base = makeEquivChallenge(0, 'medium', item.A, item.forbid, item.label, null, null);
+        ch = Object.assign(base, {
+          sig: `eq-${item.label}`,
+          getInstruction: () => t('fracoes.randEquiv', { label: item.label, forbid: item.forbid })
+        });
+      } else {
+        const item = mixPool[randInt(0, mixPool.length - 1)];
+        const base = makeMixChallenge(0, 'hard', item.val, item.label, null, null);
+        ch = Object.assign(base, {
+          sig: `mx-${item.label}`,
+          getInstruction: () => t('fracoes.randMix', { label: item.label })
+        });
+      }
+      if (!prev || prev.sig !== ch.sig) return ch;
+    }
+    const fallback = makeOnlyDenomChallenge(0, 'easy', 5, 'A', [], false, 1, '1', null, null);
+    return Object.assign(fallback, { sig: 'w-5', getInstruction: () => t('fracoes.randWhole', { d: 5 }) });
+  }
 
   const state = {
     rails: { A: [2], B: [] },
@@ -205,7 +286,8 @@
     const ch = state.activeChallenge;
     if (!ch) return;
     if (ch.check(state)) {
-      challengeCtrl.markCurrentCompleted(t(ch.successKey));
+      const successFn = ch.successKey ? () => t(ch.successKey) : () => t('fracoes.successRand');
+      challengeCtrl.markCurrentCompleted(successFn);
     } else if (!preserveInfo) {
       challengeCtrl.showHint(ch.hint(state));
     }
@@ -376,6 +458,7 @@
     container: challengeContainer,
     freeInstructionKey: 'fracoes.freeInstruction',
     challenges: CHALLENGES,
+    onGenerateRandom: generateRandomChallenge,
     onHeaderUpdate: () => headerApi.updateProgress(),
     onModeChange: (mode, activeChallenge) => {
       state.activeChallenge = activeChallenge;
