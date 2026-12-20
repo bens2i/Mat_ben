@@ -34,28 +34,104 @@
     }
   );
 
+  function formatClockTotal(totalMin) {
+    const mMod = ((totalMin % 720) + 720) % 720;
+    const hRaw = Math.floor(mMod / 60);
+    const h = hRaw === 0 ? 12 : hRaw;
+    const m = mMod % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
   const CHALLENGES = [
-    { id: 1, instructionKey: 'medidas.c1' },
-    { id: 2, instructionKey: 'medidas.c2' },
-    { id: 3, getInstruction: () => t('medidas.c3', { target: fmtNum(7.5, 1) }) }
+    { id: 1, level: 'easy', tab: 'clock', initMin: 720, targetText: '03:30', instructionKey: 'medidas.c1', successKey: 'medidas.success1' },
+    { id: 2, level: 'easy', tab: 'ruler', initMm: 20, targetMm: 50, getInstruction: () => t('medidas.c2', { target: fmtNum(5.0, 1) }), successKey: 'medidas.success2' },
+    { id: 3, level: 'easy', tab: 'clock', initMin: 720, targetText: '08:15', instructionKey: 'medidas.c3', successKey: 'medidas.success3' },
+    { id: 4, level: 'medium', tab: 'clock', initMin: 135, targetText: '03:00', instructionKey: 'medidas.c4', successKey: 'medidas.success4' },
+    { id: 5, level: 'medium', tab: 'ruler', initMm: 20, targetMm: 75, getInstruction: () => t('medidas.c5', { target: fmtNum(7.5, 1) }), successKey: 'medidas.success5' },
+    { id: 6, level: 'medium', tab: 'clock', initMin: 400, targetText: '07:15', instructionKey: 'medidas.c6', successKey: 'medidas.success6' },
+    { id: 7, level: 'medium', tab: 'ruler', initMm: 35, targetMm: 83, getInstruction: () => t('medidas.c7', { start: fmtNum(3.5, 1) }), successKey: 'medidas.success7' },
+    { id: 8, level: 'hard', tab: 'clock', initMin: 620, targetText: '09:35', instructionKey: 'medidas.c8', successKey: 'medidas.success8' },
+    { id: 9, level: 'hard', tab: 'ruler', initMm: 120, targetMm: 86, instructionKey: 'medidas.c9', successKey: 'medidas.success9' },
+    { id: 10, level: 'hard', tab: 'clock', initMin: 690, targetText: '01:15', instructionKey: 'medidas.c10', successKey: 'medidas.success10' }
   ];
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function generateRandomChallenge(prev) {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const pick = randInt(0, 3);
+      let ch;
+      if (pick === 0) {
+        const targetMin = randInt(0, 143) * 5;
+        const targetText = formatClockTotal(targetMin);
+        ch = {
+          sig: `c-${targetText}`,
+          tab: 'clock',
+          initMin: 720,
+          targetText,
+          getInstruction: () => t('medidas.randClock', { target: targetText })
+        };
+      } else if (pick === 1) {
+        const initMin = randInt(0, 143) * 5;
+        const delta = randInt(5, 19) * 5;
+        const targetText = formatClockTotal(initMin + delta);
+        const startText = formatClockTotal(initMin);
+        ch = {
+          sig: `ca-${startText}-${delta}`,
+          tab: 'clock',
+          initMin,
+          targetText,
+          getInstruction: () => t('medidas.randClockAdd', { start: startText, delta })
+        };
+      } else if (pick === 2) {
+        const targetMm = randInt(15, 145);
+        ch = {
+          sig: `r-${targetMm}`,
+          tab: 'ruler',
+          initMm: 10,
+          targetMm,
+          getInstruction: () => t('medidas.randRuler', { cm: fmtNum(targetMm / 10, 1), mm: targetMm })
+        };
+      } else {
+        const initMm = randInt(80, 145);
+        const delta = randInt(15, 65);
+        const targetMm = initMm - delta;
+        ch = {
+          sig: `rs-${initMm}-${delta}`,
+          tab: 'ruler',
+          initMm,
+          targetMm,
+          getInstruction: () => t('medidas.randRulerSub', { start: initMm, delta })
+        };
+      }
+      if (!prev || prev.sig !== ch.sig) return ch;
+    }
+    return {
+      sig: 'c-04:45',
+      tab: 'clock',
+      initMin: 720,
+      targetText: '04:45',
+      getInstruction: () => t('medidas.randClock', { target: '04:45' })
+    };
+  }
 
   const challengeCtrl = window.MatbenUI.createChallengeController({
     moduleId: MODULE_ID,
     container: document.getElementById('challenge-container'),
     freeInstructionKey: 'medidas.freeInstruction',
     challenges: CHALLENGES,
+    onGenerateRandom: generateRandomChallenge,
     onHeaderUpdate: () => headerApi.updateProgress(),
-    onModeChange: (mode) => {
-      if (mode === 1) {
-        state.activeTab = 'clock';
-        state.totalMinutes = 720; // 12:00
-      } else if (mode === 2) {
-        state.activeTab = 'clock';
-        state.totalMinutes = 135; // 02:15
-      } else if (mode === 3) {
-        state.activeTab = 'ruler';
-        state.lengthMm = 20;
+    onModeChange: (mode, activeChallenge) => {
+      if (activeChallenge) {
+        state.activeTab = activeChallenge.tab;
+        if (activeChallenge.tab === 'clock') {
+          state.totalMinutes = activeChallenge.initMin;
+        } else {
+          state.lengthMm = activeChallenge.initMm;
+        }
       }
       render();
     }
@@ -84,35 +160,41 @@
   function evaluateChallenge() {
     const mode = challengeCtrl.getMode();
     if (mode === 'free') return;
+    const ch = challengeCtrl.getActiveChallenge();
+    if (!ch) return;
 
-    const { text } = getClockHM();
+    if (ch.tab === 'clock') {
+      const { text } = getClockHM();
+      if (text === ch.targetText) {
+        const successFn = ch.successKey
+          ? () => t(ch.successKey)
+          : () => t('medidas.successRandClock', { target: ch.targetText });
+        challengeCtrl.markCurrentCompleted(successFn);
+      } else {
+        challengeCtrl.showHint(t('medidas.hintClock', { cur: text, target: ch.targetText }));
+      }
+      return;
+    }
 
-    if (mode === 1) {
-      if (text === '03:30') {
-        challengeCtrl.markCurrentCompleted(t('medidas.success1'));
-      } else {
-        challengeCtrl.showHint(t('medidas.hintClock', { cur: text, target: '03:30' }));
-      }
-    } else if (mode === 2) {
-      if (text === '03:00') {
-        challengeCtrl.markCurrentCompleted(t('medidas.success2'));
-      } else {
-        challengeCtrl.showHint(t('medidas.hintClock', { cur: text, target: '03:00' }));
-      }
-    } else if (mode === 3) {
-      if (state.lengthMm === 75) {
-        challengeCtrl.markCurrentCompleted(t('medidas.success3', { target: fmtNum(7.5, 1) }));
-      } else if (state.lengthMm < 75) {
-        challengeCtrl.showHint(t('medidas.hintRulerLess', {
+    if (ch.tab === 'ruler') {
+      if (state.lengthMm === ch.targetMm) {
+        const successFn = ch.successKey
+          ? () => t(ch.successKey, { target: fmtNum(ch.targetMm / 10, 1) })
+          : () => t('medidas.successRandRuler', { cm: fmtNum(ch.targetMm / 10, 1), mm: ch.targetMm });
+        challengeCtrl.markCurrentCompleted(successFn);
+      } else if (state.lengthMm < ch.targetMm) {
+        challengeCtrl.showHint(t('medidas.hintRulerTargetLess', {
           cm: fmtNum(state.lengthMm / 10, 1),
           mm: state.lengthMm,
-          diff: 75 - state.lengthMm
+          diff: ch.targetMm - state.lengthMm,
+          targetMm: ch.targetMm
         }));
       } else {
-        challengeCtrl.showHint(t('medidas.hintRulerMore', {
+        challengeCtrl.showHint(t('medidas.hintRulerTargetMore', {
           cm: fmtNum(state.lengthMm / 10, 1),
           mm: state.lengthMm,
-          diff: state.lengthMm - 75
+          diff: state.lengthMm - ch.targetMm,
+          targetMm: ch.targetMm
         }));
       }
     }
