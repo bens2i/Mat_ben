@@ -35,16 +35,77 @@
   );
 
   const CHALLENGES = [
-    { id: 1, instructionKey: 'dezena.c1' },
-    { id: 2, instructionKey: 'dezena.c2' },
-    { id: 3, instructionKey: 'dezena.c3' }
+    { id: 1, level: 'easy', type: 'addAmber', initBlue: 6, target: 10, reqAmber: 4, instructionKey: 'dezena.c1', successKey: 'dezena.success1' },
+    { id: 2, level: 'easy', type: 'build', initBlue: 0, target: 14, instructionKey: 'dezena.c2', successKey: 'dezena.success2' },
+    { id: 3, level: 'easy', type: 'addAmber', initBlue: 3, target: 10, reqAmber: 7, instructionKey: 'dezena.c3', successKey: 'dezena.success3' },
+    { id: 4, level: 'medium', type: 'addAmber', initBlue: 8, target: 13, reqAmber: 5, instructionKey: 'dezena.c4', successKey: 'dezena.success4' },
+    { id: 5, level: 'medium', type: 'build', initBlue: 0, target: 17, instructionKey: 'dezena.c5', successKey: 'dezena.success5' },
+    { id: 6, level: 'medium', type: 'takeAway', initBlue: 15, target: 9, instructionKey: 'dezena.c6', successKey: 'dezena.success6' },
+    { id: 7, level: 'medium', type: 'exactColors', initBlue: 0, target: 12, reqBlue: 6, reqAmber: 6, instructionKey: 'dezena.c7', successKey: 'dezena.success7' },
+    { id: 8, level: 'hard', type: 'addAmber', initBlue: 7, target: 16, reqAmber: 9, instructionKey: 'dezena.c8', successKey: 'dezena.success8' },
+    { id: 9, level: 'hard', type: 'takeAway', initBlue: 18, target: 11, instructionKey: 'dezena.c9', successKey: 'dezena.success9' },
+    { id: 10, level: 'hard', type: 'exactColors', initBlue: 0, target: 19, reqBlue: 10, reqAmber: 9, requireFrame1Blue: true, instructionKey: 'dezena.c10', successKey: 'dezena.success10' }
   ];
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function generateRandomChallenge(prev) {
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const pick = randInt(0, 2);
+      let ch;
+      if (pick === 0) {
+        const blue = randInt(2, 8);
+        ch = {
+          sig: `m10-${blue}`,
+          type: 'addAmber',
+          initBlue: blue,
+          target: 10,
+          reqAmber: 10 - blue,
+          getInstruction: () => t('dezena.randMake10', { blue })
+        };
+      } else if (pick === 1) {
+        const blue = randInt(6, 9);
+        const amber = randInt(11 - blue, Math.min(9, 19 - blue));
+        const target = blue + amber;
+        ch = {
+          sig: `ct-${blue}-${amber}`,
+          type: 'addAmber',
+          initBlue: blue,
+          target,
+          reqAmber: amber,
+          getInstruction: () => t('dezena.randCrossTen', { blue, amber, target })
+        };
+      } else {
+        const start = randInt(12, 19);
+        const target = randInt(5, 11);
+        ch = {
+          sig: `ta-${start}-${target}`,
+          type: 'takeAway',
+          initBlue: start,
+          target,
+          getInstruction: () => t('dezena.randTakeAway', { start, target })
+        };
+      }
+      if (!prev || prev.sig !== ch.sig) return ch;
+    }
+    return {
+      sig: 'm10-5',
+      type: 'addAmber',
+      initBlue: 5,
+      target: 10,
+      reqAmber: 5,
+      getInstruction: () => t('dezena.randMake10', { blue: 5 })
+    };
+  }
 
   const challengeCtrl = window.MatbenUI.createChallengeController({
     moduleId: MODULE_ID,
     container: document.getElementById('challenge-container'),
     freeInstructionKey: 'dezena.freeInstruction',
     challenges: CHALLENGES,
+    onGenerateRandom: generateRandomChallenge,
     onModeChange: setupMode,
     onHeaderUpdate: () => headerCtrl && headerCtrl.updateProgress()
   });
@@ -67,16 +128,16 @@
     }
   }
 
-  function setupMode(mode) {
+  function setupMode(mode, activeChallenge) {
     clearCells();
-    if (mode === 1) {
-      fillPrefix(6, 'blue');
-      setColor('amber');
-    } else if (mode === 2) {
+    if (mode === 'free' || !activeChallenge) {
       setColor('blue');
-    } else if (mode === 3) {
-      fillPrefix(8, 'blue');
+    } else if (activeChallenge.type === 'addAmber') {
+      fillPrefix(activeChallenge.initBlue, 'blue');
       setColor('amber');
+    } else if (activeChallenge.type === 'takeAway') {
+      fillPrefix(activeChallenge.initBlue, 'blue');
+      setColor('blue');
     } else {
       setColor('blue');
     }
@@ -103,42 +164,56 @@
   function evaluateChallenge() {
     const mode = challengeCtrl.getMode();
     if (mode === 'free') return;
-    const s = getStats();
+    const ch = challengeCtrl.getActiveChallenge();
+    if (!ch) return;
 
-    if (mode === 1) {
-      if (s.frame1 === 10 && s.frame2 === 0 && s.blue === 6 && s.amber === 4) {
-        challengeCtrl.markCurrentCompleted(t('dezena.success1'));
-      } else if (s.blue !== 6) {
-        challengeCtrl.showHint(t('dezena.hintUseAmber', { blue: 6 }));
-      } else if (s.total < 10) {
-        challengeCtrl.showHint(t('dezena.hintNeedMore', { current: s.total, diff: 10 - s.total, target: 10 }));
-      } else if (s.total > 10) {
-        challengeCtrl.showHint(t('dezena.hintTooMany', { current: s.total, diff: s.total - 10, target: 10 }));
+    const s = getStats();
+    const expectedFrame1 = Math.min(10, ch.target);
+    const expectedFrame2 = Math.max(0, ch.target - 10);
+    const successFn = ch.successKey
+      ? () => t(ch.successKey)
+      : () => t('dezena.successRand', { total: ch.target });
+
+    if (ch.type === 'addAmber') {
+      if (s.blue === ch.initBlue && s.amber === ch.reqAmber && s.total === ch.target && s.frame1 === expectedFrame1 && s.frame2 === expectedFrame2) {
+        challengeCtrl.markCurrentCompleted(successFn);
+      } else if (s.blue !== ch.initBlue) {
+        challengeCtrl.showHint(t('dezena.hintUseAmber', { blue: ch.initBlue }));
+      } else if (s.total < ch.target) {
+        challengeCtrl.showHint(t('dezena.hintNeedMore', { current: s.total, diff: ch.target - s.total, target: ch.target }));
+      } else if (s.total > ch.target) {
+        challengeCtrl.showHint(t('dezena.hintTooMany', { current: s.total, diff: s.total - ch.target, target: ch.target }));
       } else {
-        challengeCtrl.showHint(t('dezena.hintFillFirst', { extra: 0 }));
+        challengeCtrl.showHint(t('dezena.hintFillFirst', { extra: expectedFrame2 }));
       }
-    } else if (mode === 2) {
-      if (s.frame1 === 10 && s.frame2 === 4 && s.total === 14) {
-        challengeCtrl.markCurrentCompleted(t('dezena.success2'));
-      } else if (s.total < 14) {
-        challengeCtrl.showHint(t('dezena.hintNeedMore', { current: s.total, diff: 14 - s.total, target: 14 }));
-      } else if (s.total > 14) {
-        challengeCtrl.showHint(t('dezena.hintTooMany', { current: s.total, diff: s.total - 14, target: 14 }));
+      return;
+    }
+
+    if (ch.type === 'exactColors') {
+      const frame1AllBlue = !ch.requireFrame1Blue || cells.slice(0, 10).every((c) => c === 'blue');
+      if (s.total === ch.target && s.blue === ch.reqBlue && s.amber === ch.reqAmber && s.frame1 === expectedFrame1 && s.frame2 === expectedFrame2 && frame1AllBlue) {
+        challengeCtrl.markCurrentCompleted(successFn);
+      } else if (s.total < ch.target) {
+        challengeCtrl.showHint(t('dezena.hintNeedMore', { current: s.total, diff: ch.target - s.total, target: ch.target }));
+      } else if (s.total > ch.target) {
+        challengeCtrl.showHint(t('dezena.hintTooMany', { current: s.total, diff: s.total - ch.target, target: ch.target }));
+      } else if (s.blue !== ch.reqBlue || s.amber !== ch.reqAmber || !frame1AllBlue) {
+        challengeCtrl.showHint(t('dezena.hintColors', { blue: ch.reqBlue, amber: ch.reqAmber, curBlue: s.blue, curAmber: s.amber }));
       } else {
-        challengeCtrl.showHint(t('dezena.hintFillFirst', { extra: 4 }));
+        challengeCtrl.showHint(t('dezena.hintFillFirst', { extra: expectedFrame2 }));
       }
-    } else if (mode === 3) {
-      if (s.blue === 8 && s.amber === 5 && s.total === 13 && s.frame1 === 10 && s.frame2 === 3) {
-        challengeCtrl.markCurrentCompleted(t('dezena.success3'));
-      } else if (s.blue !== 8) {
-        challengeCtrl.showHint(t('dezena.hintUseAmber', { blue: 8 }));
-      } else if (s.total < 13) {
-        challengeCtrl.showHint(t('dezena.hintNeedMore', { current: s.total, diff: 13 - s.total, target: 13 }));
-      } else if (s.total > 13) {
-        challengeCtrl.showHint(t('dezena.hintTooMany', { current: s.total, diff: s.total - 13, target: 13 }));
-      } else {
-        challengeCtrl.showHint(t('dezena.hintFillFirst', { extra: 3 }));
-      }
+      return;
+    }
+
+    // 'build' or 'takeAway'
+    if (s.total === ch.target && s.frame1 === expectedFrame1 && s.frame2 === expectedFrame2) {
+      challengeCtrl.markCurrentCompleted(successFn);
+    } else if (s.total < ch.target) {
+      challengeCtrl.showHint(t('dezena.hintNeedMore', { current: s.total, diff: ch.target - s.total, target: ch.target }));
+    } else if (s.total > ch.target) {
+      challengeCtrl.showHint(t('dezena.hintTooMany', { current: s.total, diff: s.total - ch.target, target: ch.target }));
+    } else {
+      challengeCtrl.showHint(t('dezena.hintFillFirst', { extra: expectedFrame2 }));
     }
   }
 
@@ -225,7 +300,7 @@
       challengeCtrl.clearFeedback(true);
       render();
     } else {
-      setupMode(mode);
+      setupMode(mode, challengeCtrl.getActiveChallenge());
       challengeCtrl.clearFeedback(true);
     }
   });
