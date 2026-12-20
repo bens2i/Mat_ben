@@ -59,35 +59,97 @@
   );
 
   const CHALLENGES = [
-    { id: 1, instructionKey: 'padroes.c1' },
-    { id: 2, instructionKey: 'padroes.c2' },
-    { id: 3, instructionKey: 'padroes.c3' }
+    { id: 1, level: 'easy', tab: 'seq', start: 3, step: 3, instructionKey: 'padroes.c1', successKey: 'padroes.success1' },
+    { id: 2, level: 'easy', tab: 'scale', a: 4, b: 5, c: 6, instructionKey: 'padroes.c2', successKey: 'padroes.success2' },
+    { id: 3, level: 'easy', tab: 'seq', start: 5, step: 5, instructionKey: 'padroes.c3', successKey: 'padroes.success3' },
+    { id: 4, level: 'medium', tab: 'scale', a: 8, b: 6, c: 9, instructionKey: 'padroes.c4', successKey: 'padroes.success4' },
+    { id: 5, level: 'medium', tab: 'seq', start: 2, step: 4, instructionKey: 'padroes.c5', successKey: 'padroes.success5' },
+    { id: 6, level: 'medium', tab: 'scale', a: 7, b: 8, c: 9, instructionKey: 'padroes.c6', successKey: 'padroes.success6' },
+    { id: 7, level: 'medium', tab: 'seq', start: 1, step: 6, instructionKey: 'padroes.c7', successKey: 'padroes.success7' },
+    { id: 8, level: 'hard', tab: 'seq', start: 20, step: -3, instructionKey: 'padroes.c8', successKey: 'padroes.success8' },
+    { id: 9, level: 'hard', tab: 'scale', a: 12, b: 5, c: 9, instructionKey: 'padroes.c9', successKey: 'padroes.success9' },
+    { id: 10, level: 'hard', tab: 'seq', start: 30, step: -4, instructionKey: 'padroes.c10', successKey: 'padroes.success10' }
   ];
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function generateRandomChallenge(prev) {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const pick = randInt(0, 2);
+      let ch;
+      if (pick === 0) {
+        const start = randInt(1, 9);
+        const step = randInt(2, 7);
+        const terms = [0, 1, 2, 3].map((i) => start + i * step).join(', ');
+        ch = {
+          sig: `sq-${start}-${step}`,
+          tab: 'seq',
+          start,
+          step,
+          getInstruction: () => t('padroes.randSeq', { terms })
+        };
+      } else if (pick === 1) {
+        const step = -randInt(2, 6);
+        const ans = randInt(2, 12);
+        const start = ans - 4 * step;
+        const terms = [0, 1, 2, 3].map((i) => start + i * step).join(', ');
+        ch = {
+          sig: `sqd-${start}-${step}`,
+          tab: 'seq',
+          start,
+          step,
+          getInstruction: () => t('padroes.randSeq', { terms })
+        };
+      } else {
+        const ans = randInt(2, 9);
+        const c = randInt(4, 11);
+        const total = c + ans;
+        let a = randInt(3, total - 3);
+        if (a === c) a = a > 3 ? a - 1 : a + 1;
+        const b = total - a;
+        ch = {
+          sig: `sc-${a}-${b}-${c}`,
+          tab: 'scale',
+          a,
+          b,
+          c,
+          getInstruction: () => t('padroes.randScale', { a, b, c })
+        };
+      }
+      if (!prev || prev.sig !== ch.sig) return ch;
+    }
+    return {
+      sig: 'sc-5-6-7',
+      tab: 'scale',
+      a: 5,
+      b: 6,
+      c: 7,
+      getInstruction: () => t('padroes.randScale', { a: 5, b: 6, c: 7 })
+    };
+  }
 
   const challengeCtrl = window.MatbenUI.createChallengeController({
     moduleId: MODULE_ID,
     container: document.getElementById('challenge-container'),
     freeInstructionKey: 'padroes.freeInstruction',
     challenges: CHALLENGES,
+    onGenerateRandom: generateRandomChallenge,
     onHeaderUpdate: () => headerApi.updateProgress(),
-    onModeChange: (mode) => {
-      if (mode === 1) {
-        state.activeTab = 'seq';
-        state.seqStart = 3;
-        state.seqStep = 3;
-        state.seqSelected = null;
-      } else if (mode === 2) {
-        state.activeTab = 'scale';
-        state.a = 4;
-        state.b = 5;
-        state.c = 6;
-        state.mystery = 1;
-      } else if (mode === 3) {
-        state.activeTab = 'scale';
-        state.a = 8;
-        state.b = 6;
-        state.c = 9;
-        state.mystery = 1;
+    onModeChange: (mode, activeChallenge) => {
+      if (activeChallenge) {
+        state.activeTab = activeChallenge.tab;
+        if (activeChallenge.tab === 'seq') {
+          state.seqStart = activeChallenge.start;
+          state.seqStep = activeChallenge.step;
+          state.seqSelected = null;
+        } else {
+          state.a = activeChallenge.a;
+          state.b = activeChallenge.b;
+          state.c = activeChallenge.c;
+          state.mystery = 1;
+        }
       } else {
         state.seqSelected = null;
       }
@@ -112,16 +174,20 @@
     state.seqSelected = val;
     const ans = getSeqAnswer();
     const prev = state.seqStart + 3 * state.seqStep;
-    const mode = challengeCtrl.getMode();
+    const ch = challengeCtrl.getActiveChallenge();
 
     render();
 
     if (val === ans) {
-      if (mode === 1) {
-        challengeCtrl.markCurrentCompleted(t('padroes.success1'));
+      if (ch && ch.tab === 'seq' && state.seqStart === ch.start && state.seqStep === ch.step) {
+        const successFn = ch.successKey ? () => t(ch.successKey) : () => t('padroes.successRand');
+        challengeCtrl.markCurrentCompleted(successFn);
       } else {
         challengeCtrl.showInfo(t('padroes.seqRight', { prev, step: state.seqStep, ans }));
       }
+    } else if (state.seqStep < 0) {
+      const absStep = Math.abs(state.seqStep);
+      challengeCtrl.showHint(t(val < ans ? 'padroes.seqHintSubLow' : 'padroes.seqHintSubHigh', { val, step: absStep }));
     } else if (val < ans) {
       challengeCtrl.showHint(t('padroes.seqHintLow', { val, step: state.seqStep }));
     } else {
@@ -133,15 +199,14 @@
     state.mystery = val;
     const left = state.a + state.b;
     const right = state.c + state.mystery;
-    const mode = challengeCtrl.getMode();
+    const ch = challengeCtrl.getActiveChallenge();
 
     render();
 
     if (left === right) {
-      if (mode === 2 && state.a === 4 && state.b === 5 && state.c === 6) {
-        challengeCtrl.markCurrentCompleted(t('padroes.success2'));
-      } else if (mode === 3 && state.a === 8 && state.b === 6 && state.c === 9) {
-        challengeCtrl.markCurrentCompleted(t('padroes.success3'));
+      if (ch && ch.tab === 'scale' && state.a === ch.a && state.b === ch.b && state.c === ch.c) {
+        const successFn = ch.successKey ? () => t(ch.successKey) : () => t('padroes.successRand');
+        challengeCtrl.markCurrentCompleted(successFn);
       } else {
         challengeCtrl.showInfo(t('padroes.balanced', { val: left }));
       }
@@ -155,11 +220,14 @@
   function renderSequence() {
     const terms = getSeqTerms();
     const ans = getSeqAnswer();
-    const maxVal = Math.max(ans, 15);
+    const maxVal = Math.max(ans, terms[0], terms[3], 15);
     const solved = state.seqSelected === ans;
 
     eqMain.textContent = `${terms.join(', ')}, ${solved ? ans : '?'}`;
-    eqSub.textContent = `${t('padroes.ruleLabel')} ${t('padroes.rulePlus', { step: state.seqStep })}`;
+    const ruleText = state.seqStep >= 0
+      ? t('padroes.rulePlus', { step: state.seqStep })
+      : t('padroes.ruleMinus', { step: Math.abs(state.seqStep) });
+    eqSub.textContent = `${t('padroes.ruleLabel')} ${ruleText}`;
 
     seqRow.innerHTML = '';
     terms.forEach((val) => {
@@ -187,9 +255,15 @@
     mCard.append(mBar, mNum);
     seqRow.appendChild(mCard);
 
-    const choices = [ans - state.seqStep + 1, ans - 1, ans, ans + 2, ans + state.seqStep]
+    const absStep = Math.abs(state.seqStep);
+    const choices = [ans - absStep, ans - 2, ans - 1, ans, ans + 2, ans + absStep]
       .filter((v, idx, arr) => v > 0 && arr.indexOf(v) === idx)
+      .slice(0, 5)
       .sort((x, y) => x - y);
+    if (!choices.includes(ans)) {
+      choices[0] = ans;
+      choices.sort((x, y) => x - y);
+    }
 
     seqOptions.innerHTML = '';
     choices.forEach((v) => {
