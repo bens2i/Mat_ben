@@ -43,27 +43,89 @@
   );
 
   const CHALLENGES = [
-    { id: 1, instructionKey: 'divisao.c1' },
-    { id: 2, instructionKey: 'divisao.c2' },
-    { id: 3, instructionKey: 'divisao.c3' }
+    { id: 1, level: 'easy', type: 'deal', dividend: 12, divisor: 3, initDiv: 12, initGrp: 3, instructionKey: 'divisao.c1', successKey: 'divisao.success1' },
+    { id: 2, level: 'easy', type: 'deal', dividend: 10, divisor: 2, initDiv: 10, initGrp: 2, instructionKey: 'divisao.c2', successKey: 'divisao.success2' },
+    { id: 3, level: 'easy', type: 'deal', dividend: 20, divisor: 4, initDiv: 20, initGrp: 4, instructionKey: 'divisao.c3', successKey: 'divisao.success3' },
+    { id: 4, level: 'medium', type: 'deal', dividend: 14, divisor: 4, initDiv: 14, initGrp: 4, instructionKey: 'divisao.c4', successKey: 'divisao.success4' },
+    { id: 5, level: 'medium', type: 'findExact', dividend: 15, initDiv: 15, initGrp: 4, instructionKey: 'divisao.c5', successKey: 'divisao.success5' },
+    { id: 6, level: 'medium', type: 'deal', dividend: 23, divisor: 5, initDiv: 23, initGrp: 5, instructionKey: 'divisao.c6', successKey: 'divisao.success6' },
+    { id: 7, level: 'medium', type: 'inverseQR', divisor: 4, reqQ: 6, reqR: 0, initDiv: 12, initGrp: 4, instructionKey: 'divisao.c7', successKey: 'divisao.success7' },
+    { id: 8, level: 'hard', type: 'targetRem', divisor: 5, reqR: 4, initDiv: 15, initGrp: 5, instructionKey: 'divisao.c8', successKey: 'divisao.success8' },
+    { id: 9, level: 'hard', type: 'findExact', dividend: 24, forbidDivisors: [2, 4], initDiv: 24, initGrp: 5, instructionKey: 'divisao.c9', successKey: 'divisao.success9' },
+    { id: 10, level: 'hard', type: 'inverseQR', divisor: 6, reqQ: 5, reqR: 3, initDiv: 18, initGrp: 6, instructionKey: 'divisao.c10', successKey: 'divisao.success10' }
   ];
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function generateRandomChallenge(prev) {
+    const exactDividends = [12, 15, 18, 20, 24, 30];
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const pick = randInt(0, 2);
+      let ch;
+      if (pick === 0) {
+        const d = randInt(2, 6);
+        const div = randInt(d * 2, Math.min(36, d * 6 + d - 1));
+        ch = {
+          sig: `deal-${div}-${d}`,
+          type: 'deal',
+          dividend: div,
+          divisor: d,
+          initDiv: div,
+          initGrp: d,
+          getInstruction: () => t('divisao.randDeal', { div, d })
+        };
+      } else if (pick === 1) {
+        const div = exactDividends[randInt(0, exactDividends.length - 1)];
+        const nonDiv = [2, 3, 4, 5, 6].find((x) => div % x !== 0) || 5;
+        ch = {
+          sig: `ex-${div}`,
+          type: 'findExact',
+          dividend: div,
+          initDiv: div,
+          initGrp: nonDiv,
+          getInstruction: () => t('divisao.randExact', { div })
+        };
+      } else {
+        const d = randInt(3, 6);
+        const q = randInt(2, 5);
+        const r = randInt(1, d - 1);
+        ch = {
+          sig: `inv-${d}-${q}-${r}`,
+          type: 'inverseQR',
+          divisor: d,
+          reqQ: q,
+          reqR: r,
+          initDiv: d * 2,
+          initGrp: d,
+          getInstruction: () => t('divisao.randInverse', { d, q, r })
+        };
+      }
+      if (!prev || prev.sig !== ch.sig) return ch;
+    }
+    return {
+      sig: 'deal-17-3',
+      type: 'deal',
+      dividend: 17,
+      divisor: 3,
+      initDiv: 17,
+      initGrp: 3,
+      getInstruction: () => t('divisao.randDeal', { div: 17, d: 3 })
+    };
+  }
 
   const challengeCtrl = window.MatbenUI.createChallengeController({
     moduleId: MODULE_ID,
     container: document.getElementById('challenge-container'),
     freeInstructionKey: 'divisao.freeInstruction',
     challenges: CHALLENGES,
+    onGenerateRandom: generateRandomChallenge,
     onHeaderUpdate: () => headerApi.updateProgress(),
-    onModeChange: (mode) => {
-      if (mode === 1) {
-        state.dividend = 12;
-        state.divisor = 3;
-      } else if (mode === 2) {
-        state.dividend = 14;
-        state.divisor = 4;
-      } else if (mode === 3) {
-        state.dividend = 15;
-        state.divisor = 4;
+    onModeChange: (mode, activeChallenge) => {
+      if (activeChallenge) {
+        state.dividend = activeChallenge.initDiv;
+        state.divisor = activeChallenge.initGrp;
       } else {
         state.dividend = 12;
         state.divisor = 3;
@@ -117,6 +179,8 @@
   function evaluateChallenge() {
     const mode = challengeCtrl.getMode();
     if (mode === 'free') return;
+    const ch = challengeCtrl.getActiveChallenge();
+    if (!ch) return;
 
     const { dividend, divisor, dealtPerGroup } = state;
     const left = getPoolCount();
@@ -127,31 +191,58 @@
     // Garantia da invariante matemática
     if (q * divisor + r !== dividend || r < 0 || r >= divisor) return;
 
-    if (mode === 1) {
-      if (dividend !== 12 || divisor !== 3) {
-        challengeCtrl.showHint(t('divisao.hintSetTarget', { div: 12, d: 3 }));
+    const successFn = ch.successKey
+      ? () => t(ch.successKey, { div: dividend, d: divisor, q: dealtPerGroup, r: left })
+      : () => t('divisao.successRand', { div: dividend, d: divisor, q: dealtPerGroup, r: left });
+
+    if (ch.type === 'deal') {
+      if (dividend !== ch.dividend || divisor !== ch.divisor) {
+        challengeCtrl.showHint(t('divisao.hintSetTarget', { div: ch.dividend, d: ch.divisor }));
       } else if (!done) {
         challengeCtrl.showHint(t('divisao.hintKeepDistributing', { left }));
       } else {
-        challengeCtrl.markCurrentCompleted(t('divisao.success1'));
+        challengeCtrl.markCurrentCompleted(successFn);
       }
-    } else if (mode === 2) {
-      if (dividend !== 14 || divisor !== 4) {
-        challengeCtrl.showHint(t('divisao.hintSetTarget', { div: 14, d: 4 }));
+      return;
+    }
+
+    if (ch.type === 'findExact') {
+      if (dividend !== ch.dividend) {
+        challengeCtrl.showHint(t('divisao.hintSetDiv', { div: ch.dividend }));
       } else if (!done) {
         challengeCtrl.showHint(t('divisao.hintKeepDistributing', { left }));
+      } else if (left !== 0) {
+        challengeCtrl.showHint(t('divisao.hintHasRem', { div: dividend, d: divisor, r: left }));
+      } else if (ch.forbidDivisors && ch.forbidDivisors.includes(divisor)) {
+        challengeCtrl.showHint(t('divisao.hintForbidDiv', { d: divisor }));
       } else {
-        challengeCtrl.markCurrentCompleted(t('divisao.success2'));
+        challengeCtrl.markCurrentCompleted(successFn);
       }
-    } else if (mode === 3) {
-      if (dividend !== 15) {
-        challengeCtrl.showHint(t('divisao.hintSet15'));
+      return;
+    }
+
+    if (ch.type === 'targetRem') {
+      if (divisor !== ch.divisor) {
+        challengeCtrl.showHint(t('divisao.hintSetGrp', { d: ch.divisor, curD: divisor }));
       } else if (!done) {
         challengeCtrl.showHint(t('divisao.hintKeepDistributing', { left }));
-      } else if (left === 0) {
-        challengeCtrl.markCurrentCompleted(t('divisao.success3', { d: divisor, q: dealtPerGroup }));
+      } else if (left !== ch.reqR) {
+        challengeCtrl.showHint(t('divisao.hintNeedRem', { d: divisor, r: left, reqR: ch.reqR }));
       } else {
-        challengeCtrl.showHint(t('divisao.hintHasRemainder', { d: divisor, r: left }));
+        challengeCtrl.markCurrentCompleted(successFn);
+      }
+      return;
+    }
+
+    if (ch.type === 'inverseQR') {
+      if (divisor !== ch.divisor) {
+        challengeCtrl.showHint(t('divisao.hintSetGrp', { d: ch.divisor, curD: divisor }));
+      } else if (!done) {
+        challengeCtrl.showHint(t('divisao.hintKeepDistributing', { left }));
+      } else if (dealtPerGroup !== ch.reqQ || left !== ch.reqR) {
+        challengeCtrl.showHint(t('divisao.hintNeedQR', { q: dealtPerGroup, r: left, reqQ: ch.reqQ, reqR: ch.reqR }));
+      } else {
+        challengeCtrl.markCurrentCompleted(successFn);
       }
     }
   }
