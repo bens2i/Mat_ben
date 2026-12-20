@@ -43,26 +43,89 @@
   );
 
   const CHALLENGES = [
-    { id: 1, instructionKey: 'graf.c1' },
-    { id: 2, instructionKey: 'graf.c2' },
-    { id: 3, instructionKey: 'graf.c3' }
+    { id: 1, level: 'easy', tab: 'chart', type: 'exact', target: [5, 3, 2, 0], instructionKey: 'graf.c1', successKey: 'graf.success1' },
+    { id: 2, level: 'easy', tab: 'chart', type: 'equal', val: 3, instructionKey: 'graf.c2', successKey: 'graf.success2' },
+    { id: 3, level: 'easy', tab: 'spinner', type: 'spinner', slices: 2, minSpins: 10, initSlices: 1, instructionKey: 'graf.c3', successKey: 'graf.success3' },
+    { id: 4, level: 'medium', tab: 'chart', type: 'diffTotal', diff: 3, total: 9, instructionKey: 'graf.c4', successKey: 'graf.success4' },
+    { id: 5, level: 'medium', tab: 'spinner', type: 'spinner', slices: 3, minSpins: 10, initSlices: 2, instructionKey: 'graf.c5', successKey: 'graf.success5' },
+    { id: 6, level: 'medium', tab: 'chart', type: 'exact', target: [2, 4, 6, 8], instructionKey: 'graf.c6', successKey: 'graf.success6' },
+    { id: 7, level: 'medium', tab: 'spinner', type: 'spinner', slices: 1, minSpins: 20, initSlices: 2, instructionKey: 'graf.c7', successKey: 'graf.success7' },
+    { id: 8, level: 'hard', tab: 'chart', type: 'doubleTotal', total: 14, instructionKey: 'graf.c8', successKey: 'graf.success8' },
+    { id: 9, level: 'hard', tab: 'chart', type: 'distinctTotal', total: 16, instructionKey: 'graf.c9', successKey: 'graf.success9' },
+    { id: 10, level: 'hard', tab: 'chart', type: 'c10', instructionKey: 'graf.c10', successKey: 'graf.success10' }
   ];
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function generateRandomChallenge(prev) {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const pick = randInt(0, 2);
+      let ch;
+      if (pick === 0) {
+        const target = [randInt(1, 7), randInt(1, 7), randInt(1, 7), randInt(0, 6)];
+        ch = {
+          sig: `ex-${target.join('-')}`,
+          tab: 'chart',
+          type: 'exact',
+          target,
+          getInstruction: () => t('graf.randBars', { a: target[0], b: target[1], c: target[2], d: target[3] })
+        };
+      } else if (pick === 1) {
+        const diff = randInt(2, 4);
+        const total = randInt(8, 16);
+        ch = {
+          sig: `df-${diff}-${total}`,
+          tab: 'chart',
+          type: 'diffTotal',
+          diff,
+          total,
+          getInstruction: () => t('graf.randDiff', { diff, total })
+        };
+      } else {
+        const slices = randInt(1, 3);
+        const minSpins = randInt(0, 1) === 0 ? 10 : 20;
+        const pct = slices * 25;
+        ch = {
+          sig: `sp-${slices}-${minSpins}`,
+          tab: 'spinner',
+          type: 'spinner',
+          slices,
+          minSpins,
+          initSlices: slices === 2 ? 1 : 2,
+          getInstruction: () => t('graf.randSpin', { slices, pct, spins: minSpins })
+        };
+      }
+      if (!prev || prev.sig !== ch.sig) return ch;
+    }
+    return {
+      sig: 'df-2-10',
+      tab: 'chart',
+      type: 'diffTotal',
+      diff: 2,
+      total: 10,
+      getInstruction: () => t('graf.randDiff', { diff: 2, total: 10 })
+    };
+  }
 
   const challengeCtrl = window.MatbenUI.createChallengeController({
     moduleId: MODULE_ID,
     container: document.getElementById('challenge-container'),
     freeInstructionKey: 'graf.freeInstruction',
     challenges: CHALLENGES,
+    onGenerateRandom: generateRandomChallenge,
     onHeaderUpdate: () => headerApi.updateProgress(),
-    onModeChange: (mode) => {
-      if (mode === 1 || mode === 2) {
-        state.activeTab = 'chart';
-        state.bars = [0, 0, 0, 0];
-      } else if (mode === 3) {
-        state.activeTab = 'spinner';
-        state.blueSlices = 2;
-        state.blueHits = 0;
-        state.amberHits = 0;
+    onModeChange: (mode, activeChallenge) => {
+      if (activeChallenge) {
+        state.activeTab = activeChallenge.tab;
+        if (activeChallenge.tab === 'chart') {
+          state.bars = [0, 0, 0, 0];
+        } else {
+          state.blueSlices = activeChallenge.initSlices || 2;
+          state.blueHits = 0;
+          state.amberHits = 0;
+        }
       } else {
         state.bars = [3, 2, 1, 0];
       }
@@ -98,32 +161,84 @@
   function evaluateChallenge() {
     const mode = challengeCtrl.getMode();
     if (mode === 'free') return;
+    const ch = challengeCtrl.getActiveChallenge();
+    if (!ch) return;
 
     const [a, b, c, d] = state.bars;
     const total = a + b + c + d;
+    const spins = state.blueHits + state.amberHits;
+    const successFn = ch.successKey
+      ? () => t(ch.successKey, { spins })
+      : () => t('graf.successRand');
 
-    if (mode === 1) {
-      if (a === 5 && b === 3 && c === 2 && d === 0) {
-        challengeCtrl.markCurrentCompleted(t('graf.success1'));
+    if (ch.type === 'exact') {
+      const [ta, tb, tc, td] = ch.target;
+      if (a === ta && b === tb && c === tc && d === td) {
+        challengeCtrl.markCurrentCompleted(successFn);
       } else {
-        challengeCtrl.showHint(t('graf.hint1', { a, b, c, d }));
+        challengeCtrl.showHint(t('graf.hintExact', { a, b, c, d, ta, tb, tc, td }));
       }
-    } else if (mode === 2) {
-      if (b - c === 3 && total === 9) {
-        challengeCtrl.markCurrentCompleted(t('graf.success2'));
-      } else if (b - c !== 3) {
-        challengeCtrl.showHint(t('graf.hint2Diff', { b, c }));
+      return;
+    }
+
+    if (ch.type === 'equal') {
+      if (a === ch.val && b === ch.val && c === ch.val && d === ch.val) {
+        challengeCtrl.markCurrentCompleted(successFn);
       } else {
-        challengeCtrl.showHint(t('graf.hint2Total', { total }));
+        challengeCtrl.showHint(t('graf.hintEqual', { val: ch.val, a, b, c, d }));
       }
-    } else if (mode === 3) {
-      const spins = state.blueHits + state.amberHits;
-      if (state.blueSlices !== 3) {
-        challengeCtrl.showHint(t('graf.hint3Sectors'));
-      } else if (spins < 10) {
-        challengeCtrl.showHint(t('graf.hint3Spins', { n: spins }));
+      return;
+    }
+
+    if (ch.type === 'diffTotal') {
+      if (b - c === ch.diff && total === ch.total) {
+        challengeCtrl.markCurrentCompleted(successFn);
+      } else if (b - c !== ch.diff) {
+        challengeCtrl.showHint(t('graf.hintDiffGen', { b, c, diff: ch.diff }));
       } else {
-        challengeCtrl.markCurrentCompleted(t('graf.success3', { spins }));
+        challengeCtrl.showHint(t('graf.hintTotalGen', { target: ch.total, total }));
+      }
+      return;
+    }
+
+    if (ch.type === 'doubleTotal') {
+      if (c >= 2 && a === c * 2 && total === ch.total) {
+        challengeCtrl.markCurrentCompleted(successFn);
+      } else if (c < 2 || a !== c * 2) {
+        challengeCtrl.showHint(t('graf.hintDouble', { a, c }));
+      } else {
+        challengeCtrl.showHint(t('graf.hintTotalGen', { target: ch.total, total }));
+      }
+      return;
+    }
+
+    if (ch.type === 'distinctTotal') {
+      const distinct = new Set(state.bars).size === 4;
+      const allPos = state.bars.every((v) => v >= 1);
+      if (distinct && allPos && total === ch.total) {
+        challengeCtrl.markCurrentCompleted(successFn);
+      } else {
+        challengeCtrl.showHint(t('graf.hintDistinct', { total }));
+      }
+      return;
+    }
+
+    if (ch.type === 'c10') {
+      if (b === 8 && d === 1 && a === c && total === 17) {
+        challengeCtrl.markCurrentCompleted(successFn);
+      } else {
+        challengeCtrl.showHint(t('graf.hintC10', { total }));
+      }
+      return;
+    }
+
+    if (ch.type === 'spinner') {
+      if (state.blueSlices !== ch.slices) {
+        challengeCtrl.showHint(t('graf.hintSpinSlices', { slices: ch.slices, pct: ch.slices * 25 }));
+      } else if (spins < ch.minSpins) {
+        challengeCtrl.showHint(t('graf.hintSpinCount', { min: ch.minSpins, n: spins }));
+      } else {
+        challengeCtrl.markCurrentCompleted(successFn);
       }
     }
   }
