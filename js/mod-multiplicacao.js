@@ -10,41 +10,121 @@
   const GRID_SIZE = 10;
   const t = (key, params) => window.MatbenI18n.t(key, params);
 
-  const CHALLENGES = [
-    {
-      id: 1,
-      instructionKey: 'mult.c1',
-      initial: { rows: 2, cols: 2, splitEnabled: false, splitAt: 1 },
-      check: (s) => s.rows === 4 && s.cols === 6,
-      hint: (s) => t('mult.hint1', { rows: s.rows, cols: s.cols, area: s.rows * s.cols }),
-      successKey: 'mult.success1'
-    },
-    {
-      id: 2,
-      instructionKey: 'mult.c2',
-      initial: { rows: 6, cols: 7, splitEnabled: false, splitAt: 3 },
-      check: (s) => s.rows === 6 && s.cols === 7 && s.splitEnabled && (s.splitAt === 5 || s.splitAt === 2),
+  function makeDimsChallenge(id, level, tr, tc, initial, instructionKey, successKey) {
+    return {
+      id, level, instructionKey, successKey, initial,
+      check: (s) => s.rows === tr && s.cols === tc,
+      hint: (s) => t('mult.hintDims', { rows: s.rows, cols: s.cols, area: s.rows * s.cols, tr, tc })
+    };
+  }
+
+  function makeSplitChallenge(id, level, tr, tc, a, b, initial, instructionKey, successKey) {
+    return {
+      id, level, instructionKey, successKey, initial,
+      check: (s) => s.rows === tr && s.cols === tc && s.splitEnabled && (s.splitAt === a || s.splitAt === b),
       hint: (s) => {
-        if (s.rows !== 6 || s.cols !== 7) return t('mult.hint2Dims', { rows: s.rows, cols: s.cols });
-        if (!s.splitEnabled) return t('mult.hint2Split');
-        return t('mult.hint2Pos', { a: s.splitAt, b: s.cols - s.splitAt });
+        if (s.rows !== tr || s.cols !== tc) return t('mult.hintSplitDims', { rows: s.rows, cols: s.cols, tr, tc });
+        if (!s.splitEnabled) return t('mult.hintSplitOn', { tc, a, b });
+        return t('mult.hintSplitPos', { ca: s.splitAt, cb: s.cols - s.splitAt, a, b });
+      }
+    };
+  }
+
+  function makeAreaChallenge(id, level, target, forbidSide, requireSquare, initial, instructionKey, successKey) {
+    return {
+      id, level, instructionKey, successKey, initial,
+      check: (s) => {
+        if (s.rows * s.cols !== target) return false;
+        if (requireSquare && s.rows !== s.cols) return false;
+        if (forbidSide && (s.rows === forbidSide || s.cols === forbidSide)) return false;
+        return true;
       },
-      successKey: 'mult.success2'
-    },
-    {
-      id: 3,
-      instructionKey: 'mult.c3',
-      initial: { rows: 6, cols: 6, splitEnabled: false, splitAt: 3 },
-      check: (s) => s.rows * s.cols === 36 && s.rows !== 6,
       hint: (s) => {
         const area = s.rows * s.cols;
-        if (s.rows === 6 && s.cols === 6) return t('mult.hint3Same');
-        if (area < 36) return t('mult.hint3Less', { area, rows: s.rows, cols: s.cols, diff: 36 - area });
-        return t('mult.hint3More', { area, rows: s.rows, cols: s.cols, diff: area - 36 });
-      },
-      successKey: 'mult.success3'
-    }
+        if (requireSquare && (area !== target || s.rows !== s.cols)) {
+          return t('mult.hintSquare', { area, rows: s.rows, cols: s.cols, target });
+        }
+        if (forbidSide && area === target && (s.rows === forbidSide || s.cols === forbidSide)) {
+          return t('mult.hintForbidden', { target, forbid: forbidSide });
+        }
+        if (area < target) return t('mult.hintAreaLess', { area, rows: s.rows, cols: s.cols, diff: target - area, target });
+        return t('mult.hintAreaMore', { area, rows: s.rows, cols: s.cols, diff: area - target, target });
+      }
+    };
+  }
+
+  const CHALLENGES = [
+    makeDimsChallenge(1, 'easy', 4, 6, { rows: 2, cols: 2, splitEnabled: false, splitAt: 1 }, 'mult.c1', 'mult.success1'),
+    makeDimsChallenge(2, 'easy', 5, 5, { rows: 2, cols: 3, splitEnabled: false, splitAt: 1 }, 'mult.c2', 'mult.success2'),
+    makeDimsChallenge(3, 'easy', 7, 3, { rows: 3, cols: 7, splitEnabled: false, splitAt: 3 }, 'mult.c3', 'mult.success3'),
+    makeSplitChallenge(4, 'medium', 6, 7, 5, 2, { rows: 6, cols: 7, splitEnabled: false, splitAt: 3 }, 'mult.c4', 'mult.success4'),
+    makeAreaChallenge(5, 'medium', 36, 6, false, { rows: 6, cols: 6, splitEnabled: false, splitAt: 3 }, 'mult.c5', 'mult.success5'),
+    makeSplitChallenge(6, 'medium', 8, 6, 3, 3, { rows: 8, cols: 6, splitEnabled: false, splitAt: 2 }, 'mult.c6', 'mult.success6'),
+    makeAreaChallenge(7, 'medium', 24, 4, false, { rows: 4, cols: 6, splitEnabled: false, splitAt: 2 }, 'mult.c7', 'mult.success7'),
+    makeSplitChallenge(8, 'hard', 7, 9, 5, 4, { rows: 7, cols: 9, splitEnabled: false, splitAt: 3 }, 'mult.c8', 'mult.success8'),
+    makeAreaChallenge(9, 'hard', 64, null, true, { rows: 4, cols: 4, splitEnabled: false, splitAt: 2 }, 'mult.c9', 'mult.success9'),
+    makeSplitChallenge(10, 'hard', 9, 8, 5, 3, { rows: 9, cols: 8, splitEnabled: false, splitAt: 4 }, 'mult.c10', 'mult.success10')
   ];
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function generateRandomChallenge(prev) {
+    const validAreas = [12, 16, 18, 20, 24, 30, 32, 36, 40, 48, 56, 63];
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const pick = randInt(0, 2);
+      let ch;
+      if (pick === 0) {
+        const r = randInt(2, 9);
+        const c = randInt(2, 9);
+        ch = {
+          sig: `d-${r}-${c}`,
+          initial: { rows: 2, cols: 2, splitEnabled: false, splitAt: 1 },
+          getInstruction: () => t('mult.randDims', { r, c }),
+          check: (s) => s.rows === r && s.cols === c,
+          hint: (s) => t('mult.hintDims', { rows: s.rows, cols: s.cols, area: s.rows * s.cols, tr: r, tc: c })
+        };
+      } else if (pick === 1) {
+        const r = randInt(3, 9);
+        const c = randInt(6, 9);
+        const a = 5;
+        const b = c - 5;
+        ch = {
+          sig: `s-${r}-${c}`,
+          initial: { rows: r, cols: c, splitEnabled: false, splitAt: 2 },
+          getInstruction: () => t('mult.randSplit', { r, c, a, b }),
+          check: (s) => s.rows === r && s.cols === c && s.splitEnabled && (s.splitAt === a || s.splitAt === b),
+          hint: (s) => {
+            if (s.rows !== r || s.cols !== c) return t('mult.hintSplitDims', { rows: s.rows, cols: s.cols, tr: r, tc: c });
+            if (!s.splitEnabled) return t('mult.hintSplitOn', { tc: c, a, b });
+            return t('mult.hintSplitPos', { ca: s.splitAt, cb: s.cols - s.splitAt, a, b });
+          }
+        };
+      } else {
+        const area = validAreas[randInt(0, validAreas.length - 1)];
+        ch = {
+          sig: `a-${area}`,
+          initial: { rows: 2, cols: 2, splitEnabled: false, splitAt: 1 },
+          getInstruction: () => t('mult.randArea', { area }),
+          check: (s) => s.rows * s.cols === area,
+          hint: (s) => {
+            const cur = s.rows * s.cols;
+            if (cur < area) return t('mult.hintAreaLess', { area: cur, rows: s.rows, cols: s.cols, diff: area - cur, target: area });
+            return t('mult.hintAreaMore', { area: cur, rows: s.rows, cols: s.cols, diff: cur - area, target: area });
+          }
+        };
+      }
+      if (!prev || prev.sig !== ch.sig) return ch;
+    }
+    return {
+      sig: 'd-4-7',
+      initial: { rows: 2, cols: 2, splitEnabled: false, splitAt: 1 },
+      getInstruction: () => t('mult.randDims', { r: 4, c: 7 }),
+      check: (s) => s.rows === 4 && s.cols === 7,
+      hint: (s) => t('mult.hintDims', { rows: s.rows, cols: s.cols, area: s.rows * s.cols, tr: 4, tc: 7 })
+    };
+  }
 
   const state = {
     rows: 4,
@@ -166,7 +246,10 @@
     const ch = state.activeChallenge;
     if (!ch) return;
     if (ch.check(state)) {
-      challengeCtrl.markCurrentCompleted(t(ch.successKey));
+      const successFn = ch.successKey
+        ? () => t(ch.successKey)
+        : () => t('mult.successRand', { rows: state.rows, cols: state.cols, area: state.rows * state.cols });
+      challengeCtrl.markCurrentCompleted(successFn);
     } else {
       challengeCtrl.showHint(ch.hint(state));
     }
@@ -296,6 +379,7 @@
     container: challengeContainer,
     freeInstructionKey: 'mult.freeInstruction',
     challenges: CHALLENGES,
+    onGenerateRandom: generateRandomChallenge,
     onHeaderUpdate: () => headerApi.updateProgress(),
     onModeChange: (mode, activeChallenge) => {
       state.activeChallenge = activeChallenge;
