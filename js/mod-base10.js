@@ -14,36 +14,127 @@
 
   const CHALLENGES = [
     {
-      id: 1,
-      instructionKey: 'base10.c1',
-      initial: { hundreds: 0, tens: 0, units: 0 },
-      target: 134,
-      requireExactCanonical: true,
-      modeType: 'build',
-      successKey: 'base10.success1'
+      id: 1, level: 'easy', instructionKey: 'base10.c1',
+      initial: { hundreds: 0, tens: 0, units: 0 }, target: 134,
+      requireExactCanonical: true, modeType: 'build', successKey: 'base10.success1'
     },
     {
-      id: 2,
-      instructionKey: 'base10.c2',
-      initial: { hundreds: 0, tens: 2, units: 7 },
-      target: 42,
-      requireExactCanonical: true,
-      modeType: 'add',
-      exprPrefix: '27 + 15',
-      successKey: 'base10.success2'
+      id: 2, level: 'easy', instructionKey: 'base10.c2',
+      initial: { hundreds: 0, tens: 0, units: 0 }, target: 205,
+      requireExactCanonical: true, modeType: 'build', successKey: 'base10.success2'
     },
     {
-      id: 3,
-      instructionKey: 'base10.c3',
-      initial: { hundreds: 0, tens: 3, units: 2 },
-      target: 17,
-      requireExactCanonical: true,
-      requireUngroup: true,
-      modeType: 'sub',
-      exprPrefix: '32 − 15',
-      successKey: 'base10.success3'
+      id: 3, level: 'easy', instructionKey: 'base10.c3',
+      initial: { hundreds: 0, tens: 3, units: 4 }, target: 57,
+      requireExactCanonical: true, modeType: 'add', exprPrefix: '34 + 23', successKey: 'base10.success3'
+    },
+    {
+      id: 4, level: 'medium', instructionKey: 'base10.c4',
+      initial: { hundreds: 0, tens: 2, units: 7 }, target: 42,
+      requireExactCanonical: true, modeType: 'add', exprPrefix: '27 + 15', successKey: 'base10.success4'
+    },
+    {
+      id: 5, level: 'medium', instructionKey: 'base10.c5',
+      initial: { hundreds: 0, tens: 3, units: 2 }, target: 17,
+      requireExactCanonical: true, requireUngroup: true, modeType: 'sub', exprPrefix: '32 − 15', successKey: 'base10.success5'
+    },
+    {
+      id: 6, level: 'medium', instructionKey: 'base10.c6',
+      initial: { hundreds: 0, tens: 8, units: 5 }, target: 122,
+      requireExactCanonical: true, modeType: 'add', exprPrefix: '85 + 37', successKey: 'base10.success6'
+    },
+    {
+      id: 7, level: 'medium', instructionKey: 'base10.c7',
+      initial: { hundreds: 0, tens: 4, units: 5 }, target: 45,
+      requireExactCanonical: false, customPieces: { hundreds: 0, tens: 3, units: 15 },
+      modeType: 'decomp', successKey: 'base10.success7'
+    },
+    {
+      id: 8, level: 'hard', instructionKey: 'base10.c8',
+      initial: { hundreds: 1, tens: 2, units: 0 }, target: 75,
+      requireExactCanonical: true, requireUngroup: true, modeType: 'sub', exprPrefix: '120 − 45', successKey: 'base10.success8'
+    },
+    {
+      id: 9, level: 'hard', instructionKey: 'base10.c9',
+      initial: { hundreds: 1, tens: 6, units: 8 }, target: 222,
+      requireExactCanonical: true, modeType: 'add', exprPrefix: '168 + 54', successKey: 'base10.success9'
+    },
+    {
+      id: 10, level: 'hard', instructionKey: 'base10.c10',
+      initial: { hundreds: 2, tens: 0, units: 3 }, target: 77,
+      requireExactCanonical: true, requireUngroup: true, modeType: 'sub', exprPrefix: '203 − 126', successKey: 'base10.success10'
     }
   ];
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function splitDigits(n) {
+    return {
+      hundreds: Math.floor(n / 100),
+      tens: Math.floor((n % 100) / 10),
+      units: n % 10
+    };
+  }
+
+  function generateRandomChallenge(prev) {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const pick = randInt(0, 2);
+      let ch;
+      if (pick === 0) {
+        const target = randInt(112, 489);
+        ch = {
+          sig: `b-${target}`,
+          initial: { hundreds: 0, tens: 0, units: 0 },
+          target,
+          requireExactCanonical: true,
+          modeType: 'build',
+          getInstruction: () => t('base10.randBuild', { target })
+        };
+      } else if (pick === 1) {
+        const aUnits = randInt(5, 9);
+        const bUnits = randInt(10 - aUnits, 9);
+        const start = randInt(1, 7) * 10 + aUnits;
+        const delta = randInt(1, 4) * 10 + bUnits;
+        const target = start + delta;
+        ch = {
+          sig: `a-${start}-${delta}`,
+          initial: splitDigits(start),
+          target,
+          requireExactCanonical: true,
+          modeType: 'add',
+          exprPrefix: `${start} + ${delta}`,
+          getInstruction: () => t('base10.randAdd', { start, delta })
+        };
+      } else {
+        const aUnits = randInt(1, 5);
+        const bUnits = randInt(aUnits + 1, 9);
+        const start = randInt(3, 8) * 10 + aUnits;
+        const delta = randInt(1, Math.floor(start / 10) - 2) * 10 + bUnits;
+        const target = start - delta;
+        ch = {
+          sig: `s-${start}-${delta}`,
+          initial: splitDigits(start),
+          target,
+          requireExactCanonical: true,
+          requireUngroup: true,
+          modeType: 'sub',
+          exprPrefix: `${start} − ${delta}`,
+          getInstruction: () => t('base10.randSub', { start, delta })
+        };
+      }
+      if (!prev || prev.sig !== ch.sig) return ch;
+    }
+    return {
+      sig: 'b-246',
+      initial: { hundreds: 0, tens: 0, units: 0 },
+      target: 246,
+      requireExactCanonical: true,
+      modeType: 'build',
+      getInstruction: () => t('base10.randBuild', { target: 246 })
+    };
+  }
 
   const state = {
     hundreds: 0,
@@ -243,11 +334,32 @@
     if (!ch) return;
 
     const total = getTotalValue();
+    const successFn = ch.successKey
+      ? () => t(ch.successKey)
+      : () => t('base10.successRand', { target: ch.target });
+
+    if (ch.customPieces) {
+      const cp = ch.customPieces;
+      if (state.hundreds === cp.hundreds && state.tens === cp.tens && state.units === cp.units) {
+        challengeCtrl.markCurrentCompleted(successFn);
+        return;
+      }
+      if (!preserveInfo) {
+        challengeCtrl.showHint(t('base10.hintCustomDecomp', {
+          tens: cp.tens,
+          units: cp.units,
+          curTens: state.tens,
+          curUnits: state.units
+        }));
+      }
+      return;
+    }
+
     const ungroupOk = !ch.requireUngroup || state.didUngroupInChallenge;
 
     if (total === ch.target && (!ch.requireExactCanonical || isCanonical())) {
       if (ungroupOk) {
-        challengeCtrl.markCurrentCompleted(t(ch.successKey));
+        challengeCtrl.markCurrentCompleted(successFn);
         return;
       }
       if (!preserveInfo) challengeCtrl.showHint(t('base10.hintNeedUngroup'));
@@ -421,6 +533,7 @@
     container: challengeContainer,
     freeInstructionKey: 'base10.freeInstruction',
     challenges: CHALLENGES,
+    onGenerateRandom: generateRandomChallenge,
     onHeaderUpdate: () => headerApi.updateProgress(),
     onModeChange: (mode, activeChallenge) => {
       state.activeChallenge = activeChallenge;
