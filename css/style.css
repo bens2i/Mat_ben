@@ -714,30 +714,24 @@ h3 {
 }
 
 .challenge-dots {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(5, 16px);
+  gap: 4px;
   align-items: center;
-  gap: 6px;
 }
 
 .challenge-dot {
-  width: 24px;
-  height: 24px;
+  width: 16px;
+  height: 10px;
   border-radius: var(--radius-pill);
-  border: 2px solid var(--border-strong);
+  border: 1.5px solid var(--border-strong);
   background-color: var(--bg-page);
-  color: var(--text-secondary);
-  font-size: 0.75rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-block;
 }
 
 .challenge-dot.is-done {
   background-color: var(--color-green);
   border-color: var(--color-green);
-  color: var(--text-inverse);
 }
 
 .module-cta {
@@ -847,7 +841,7 @@ h3 {
   color: var(--text-primary);
 }
 
-/* Barra de abas: Modo Livre + Desafios 1, 2, 3 */
+/* Barra de abas: Modo Livre + 10 Desafios Progressivos + Desafio Aleatório */
 .challenge-bar {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
@@ -860,14 +854,41 @@ h3 {
   gap: var(--space-3);
 }
 
+.mode-primary-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
 .mode-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
+.challenge-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.challenge-grid.is-ten {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (min-width: 768px) {
+  .challenge-grid.is-ten {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+}
+
 .mode-tab {
   min-height: var(--touch-min);
+  min-width: var(--touch-min);
   padding: 8px 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
@@ -878,8 +899,40 @@ h3 {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.challenge-grid.is-ten .challenge-num-tab {
+  padding: 6px 4px;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+  border-bottom-width: 3px;
+}
+
+.challenge-num-tab.is-level-easy:not(.is-active) {
+  border-bottom-color: var(--color-green);
+}
+
+.challenge-num-tab.is-level-medium:not(.is-active) {
+  border-bottom-color: var(--color-amber);
+}
+
+.challenge-num-tab.is-level-hard:not(.is-active) {
+  border-bottom-color: var(--color-rose);
+}
+
+.mode-tab-random {
+  background-color: var(--color-purple-soft);
+  border-color: var(--color-purple-border);
+  color: var(--color-purple-text);
+}
+
+.mode-tab-random:hover:not(.is-active) {
+  background-color: #EDE9FE;
+  border-color: var(--color-purple);
 }
 
 .mode-tab:hover {
@@ -890,6 +943,16 @@ h3 {
   background-color: var(--color-blue);
   border-color: var(--color-blue);
   color: var(--text-inverse);
+}
+
+.mode-tab.mode-tab-random.is-active {
+  background-color: var(--color-purple);
+  border-color: var(--color-purple);
+  color: var(--text-inverse);
+}
+
+.mode-tab.mode-tab-random.is-active:hover {
+  background-color: #6D28D9;
 }
 
 .mode-tab.is-completed:not(.is-active) {
@@ -904,6 +967,62 @@ h3 {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+}
+
+.challenge-prompt-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.difficulty-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.difficulty-badge[hidden] {
+  display: none;
+}
+
+.difficulty-badge.is-easy {
+  background-color: var(--color-green-soft);
+  color: var(--color-green-text);
+  border: 1px solid var(--color-green-border);
+}
+
+.difficulty-badge.is-medium {
+  background-color: var(--color-amber-soft);
+  color: var(--color-amber-text);
+  border: 1px solid var(--color-amber-border);
+}
+
+.difficulty-badge.is-hard {
+  background-color: var(--color-rose-soft);
+  color: var(--color-rose-text);
+  border: 1px solid var(--color-rose-border);
+}
+
+.difficulty-badge.is-random {
+  background-color: var(--color-purple-soft);
+  color: var(--color-purple-text);
+  border: 1px solid var(--color-purple-border);
+}
+
+.btn-next-random {
+  padding: 8px 14px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .challenge-instruction {

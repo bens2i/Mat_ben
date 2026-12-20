@@ -7,7 +7,7 @@
 
   const STORAGE_KEY = 'matben_progress_v1';
   const LANG_KEY = 'matben_lang_v1';
-  const DEFAULT_TOTAL = 3;
+  const DEFAULT_TOTAL = 10;
   const SUPPORTED_LANGS = ['pt', 'en'];
 
   const EF1_MODULE_IDS = [
@@ -53,9 +53,17 @@
     }
 
     const validSet = new Set();
-    let hadInvalidItem = entry.total !== DEFAULT_TOTAL;
+    let hadInvalidItem = false;
     let needsMigration = false;
     let lessonSeen = false;
+
+    if (entry.total !== DEFAULT_TOTAL) {
+      if (entry.total === 3 || entry.total === undefined) {
+        needsMigration = true;
+      } else {
+        hadInvalidItem = true;
+      }
+    }
 
     if (typeof entry.lessonSeen === 'boolean') {
       lessonSeen = entry.lessonSeen;
@@ -291,6 +299,7 @@
   const api = {
     STORAGE_KEY,
     LANG_KEY,
+    DEFAULT_TOTAL,
     MODULE_IDS: MODULE_IDS.slice(),
     EF1_MODULE_IDS: EF1_MODULE_IDS.slice(),
     EF2_MODULE_IDS: EF2_MODULE_IDS.slice(),

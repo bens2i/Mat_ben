@@ -37,7 +37,7 @@
           <div class="progress-info">
             <div class="progress-header-row">
               <span class="progress-label" data-i18n="progress.overallLabel">Progresso geral</span>
-              <span id="overall-progress-text" class="progress-count">0 de 54 desafios (0%)</span>
+              <span id="overall-progress-text" class="progress-count">0 de 180 desafios (0%)</span>
             </div>
             <div
               id="overall-progress-bar"
@@ -64,7 +64,7 @@
           <div class="cycle-progress-item">
             <div class="progress-header-row">
               <span class="progress-label" data-i18n="progress.ef1Label">Fundamental 1 (1º–5º)</span>
-              <span id="ef1-progress-text" class="progress-count">0/30 desafios</span>
+              <span id="ef1-progress-text" class="progress-count">0/100 desafios</span>
             </div>
             <div
               id="ef1-progress-bar"
@@ -83,7 +83,7 @@
           <div class="cycle-progress-item">
             <div class="progress-header-row">
               <span class="progress-label" data-i18n="progress.ef2Label">Fundamental 2 (6º–9º)</span>
-              <span id="ef2-progress-text" class="progress-count">0/24 desafios</span>
+              <span id="ef2-progress-text" class="progress-count">0/80 desafios</span>
             </div>
             <div
               id="ef2-progress-bar"
@@ -248,11 +248,11 @@
         const dotsWrap = document.createElement('div');
         dotsWrap.className = 'challenge-dots';
         dotsWrap.setAttribute('aria-label', t('card.challengesAria'));
-        for (let num = 1; num <= 3; num++) {
+        for (let num = 1; num <= stats.total; num++) {
           const dot = document.createElement('span');
           const done = stats.completedChallenges.includes(num);
           dot.className = 'challenge-dot' + (done ? ' is-done' : '');
-          dot.textContent = done ? '✓' : String(num);
+          dot.title = t(done ? 'ui.challengeTabDone' : 'ui.challengeTab', { num });
           dotsWrap.appendChild(dot);
         }
 

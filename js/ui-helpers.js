@@ -64,6 +64,42 @@
     return svg;
   }
 
+  function createShuffleIcon() {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2.3');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const p1 = document.createElementNS(svgNS, 'polyline');
+    p1.setAttribute('points', '16 3 21 3 21 8');
+    const p2 = document.createElementNS(svgNS, 'line');
+    p2.setAttribute('x1', '4');
+    p2.setAttribute('y1', '20');
+    p2.setAttribute('x2', '21');
+    p2.setAttribute('y2', '3');
+    const p3 = document.createElementNS(svgNS, 'polyline');
+    p3.setAttribute('points', '21 16 21 21 16 21');
+    const p4 = document.createElementNS(svgNS, 'line');
+    p4.setAttribute('x1', '15');
+    p4.setAttribute('y1', '15');
+    p4.setAttribute('x2', '21');
+    p4.setAttribute('y2', '21');
+    const p5 = document.createElementNS(svgNS, 'line');
+    p5.setAttribute('x1', '4');
+    p5.setAttribute('y1', '4');
+    p5.setAttribute('x2', '9');
+    p5.setAttribute('y2', '9');
+    svg.append(p1, p2, p3, p4, p5);
+    return svg;
+  }
+
   /**
    * Cria o alternador instantâneo de idioma PT | EN (área de toque >= 44x44px)
    */
@@ -343,7 +379,7 @@
   }
 
   /**
-   * Controlador bilíngue de Modo Livre + 3 Desafios Guiados para os módulos
+   * Controlador bilíngue de Modo Livre + 10 Desafios Progressivos + Desafio Aleatório
    */
   function createChallengeController(config) {
     const {
@@ -352,11 +388,13 @@
       freeInstructionKey = 'ui.defaultFreeInstruction',
       freeInstruction = '',
       challenges = [],
+      onGenerateRandom = null,
       onModeChange = null,
       onHeaderUpdate = null
     } = config;
 
-    let currentMode = 'free'; // 'free' ou número 1..3
+    let currentMode = 'free'; // 'free' | 'random' | número 1..10
+    let activeRandomChallenge = null;
     let completedInSession = false;
     let lastFeedbackState = null;
 
@@ -365,38 +403,106 @@
     wrapper.setAttribute('data-i18n-aria', 'ui.modesAria');
     wrapper.setAttribute('aria-label', tr('ui.modesAria'));
 
-    const tabsRow = createElement('div', 'mode-tabs');
-    tabsRow.setAttribute('role', 'tablist');
+    const primaryRow = createElement('div', 'mode-primary-row');
+    primaryRow.setAttribute('role', 'tablist');
+
+    const challengeGrid = createElement('div', 'challenge-grid');
+    challengeGrid.setAttribute('role', 'tablist');
 
     const promptRow = createElement('div', 'challenge-prompt-row');
+    const promptMain = createElement('div', 'challenge-prompt-main');
+    const levelBadgeEl = createElement('span', 'difficulty-badge', '');
+    levelBadgeEl.hidden = true;
     const instructionEl = createElement('p', 'challenge-instruction', '');
-    promptRow.appendChild(instructionEl);
+    promptMain.append(levelBadgeEl, instructionEl);
+
+    const nextRandomBtn = createElement('button', 'btn btn-secondary btn-next-random');
+    nextRandomBtn.type = 'button';
+    nextRandomBtn.id = 'btn-next-random';
+    nextRandomBtn.hidden = true;
+    nextRandomBtn.append(createShuffleIcon(), createElement('span', 'btn-next-random-label', tr('ui.nextRandom')));
+    nextRandomBtn.addEventListener('click', () => startRandomChallenge());
+
+    promptRow.append(promptMain, nextRandomBtn);
 
     const feedbackEl = createElement('div', 'feedback-banner');
     feedbackEl.setAttribute('role', 'status');
     feedbackEl.setAttribute('aria-live', 'polite');
     feedbackEl.hidden = true;
 
-    wrapper.append(tabsRow, promptRow, feedbackEl);
+    wrapper.append(primaryRow, challengeGrid, promptRow, feedbackEl);
     container.appendChild(wrapper);
+
+    function getChallengeLevel(ch, num) {
+      if (ch && (ch.level === 'easy' || ch.level === 'medium' || ch.level === 'hard')) {
+        return ch.level;
+      }
+      if (num <= 3) return 'easy';
+      if (num <= 7) return 'medium';
+      return 'hard';
+    }
+
+    function getLevelLabel(level) {
+      if (level === 'easy') return tr('ui.levelEasy');
+      if (level === 'medium') return tr('ui.levelMedium');
+      if (level === 'hard') return tr('ui.levelHard');
+      return tr('ui.levelRandom');
+    }
+
+    function getActiveChallengeObject() {
+      if (currentMode === 'free') return null;
+      if (currentMode === 'random') return activeRandomChallenge;
+      return challenges.find((c, i) => (c.id || i + 1) === currentMode) || null;
+    }
+
+    function resolveChallengeInstruction(ch) {
+      if (!ch) return '';
+      if (typeof ch.getInstruction === 'function') return ch.getInstruction();
+      if (ch.instructionKey) return tr(ch.instructionKey, ch.instructionParams);
+      return ch.instruction || '';
+    }
 
     function getInstructionText(mode) {
       if (mode === 'free') {
         return freeInstruction || tr(freeInstructionKey);
       }
+      if (mode === 'random') {
+        return resolveChallengeInstruction(activeRandomChallenge);
+      }
       const ch = challenges.find((c, i) => (c.id || i + 1) === mode);
-      if (!ch) return '';
-      if (ch.instructionKey) return tr(ch.instructionKey, ch.instructionParams);
-      if (typeof ch.getInstruction === 'function') return ch.getInstruction();
-      return ch.instruction || '';
+      return resolveChallengeInstruction(ch);
     }
 
-    function renderInstruction() {
+    function renderPromptAndBadge() {
       instructionEl.textContent = getInstructionText(currentMode);
+
+      const nextLabel = nextRandomBtn.querySelector('.btn-next-random-label');
+      if (nextLabel) nextLabel.textContent = tr('ui.nextRandom');
+
+      if (currentMode === 'free') {
+        levelBadgeEl.hidden = true;
+        levelBadgeEl.className = 'difficulty-badge';
+        levelBadgeEl.textContent = '';
+        nextRandomBtn.hidden = true;
+      } else if (currentMode === 'random') {
+        levelBadgeEl.hidden = false;
+        levelBadgeEl.className = 'difficulty-badge is-random';
+        levelBadgeEl.textContent = getLevelLabel('random');
+        nextRandomBtn.hidden = false;
+      } else {
+        const ch = challenges.find((c, i) => (c.id || i + 1) === currentMode);
+        const level = getChallengeLevel(ch, currentMode);
+        levelBadgeEl.hidden = false;
+        levelBadgeEl.className = `difficulty-badge is-${level}`;
+        levelBadgeEl.textContent = getLevelLabel(level);
+        nextRandomBtn.hidden = true;
+      }
     }
 
     function renderTabs() {
-      tabsRow.innerHTML = '';
+      primaryRow.innerHTML = '';
+      challengeGrid.innerHTML = '';
+
       const stats = global.MatbenStorage
         ? global.MatbenStorage.getModuleStats(moduleId)
         : { completedChallenges: [] };
@@ -408,32 +514,83 @@
       freeBtn.setAttribute('aria-selected', String(currentMode === 'free'));
       if (currentMode === 'free') freeBtn.classList.add('is-active');
       freeBtn.addEventListener('click', () => selectMode('free'));
-      tabsRow.appendChild(freeBtn);
+      primaryRow.appendChild(freeBtn);
+
+      if (typeof onGenerateRandom === 'function') {
+        const randomBtn = createElement('button', 'mode-tab mode-tab-random');
+        randomBtn.type = 'button';
+        randomBtn.id = 'btn-random-mode';
+        randomBtn.dataset.mode = 'random';
+        randomBtn.setAttribute('role', 'tab');
+        randomBtn.setAttribute('aria-selected', String(currentMode === 'random'));
+        if (currentMode === 'random') randomBtn.classList.add('is-active');
+        randomBtn.append(createShuffleIcon(), createElement('span', '', tr('ui.randomMode')));
+        randomBtn.addEventListener('click', () => startRandomChallenge());
+        primaryRow.appendChild(randomBtn);
+      }
+
+      const useCompactGrid = challenges.length > 3;
+      challengeGrid.classList.toggle('is-ten', useCompactGrid);
 
       challenges.forEach((ch, idx) => {
         const num = ch.id || idx + 1;
+        const level = getChallengeLevel(ch, num);
+        const levelLabel = getLevelLabel(level);
         const isDone = stats.completedChallenges.includes(num);
-        const label = isDone
-          ? tr('ui.challengeTabDone', { num })
-          : tr('ui.challengeTab', { num });
-        const btn = createElement('button', 'mode-tab', label);
+
+        const btn = createElement('button', `mode-tab challenge-num-tab is-level-${level}`);
         btn.type = 'button';
         btn.dataset.challenge = String(num);
+        btn.dataset.level = level;
         btn.setAttribute('role', 'tab');
         btn.setAttribute('aria-selected', String(currentMode === num));
+        btn.setAttribute(
+          'aria-label',
+          tr(isDone ? 'ui.challengeTabDoneAria' : 'ui.challengeTabAria', { num, level: levelLabel })
+        );
+        btn.title = tr(isDone ? 'ui.challengeTabDoneAria' : 'ui.challengeTabAria', { num, level: levelLabel });
+
+        if (useCompactGrid) {
+          const numSpan = createElement('span', 'challenge-num-label', isDone ? `${num} ✓` : String(num));
+          btn.appendChild(numSpan);
+        } else {
+          btn.textContent = isDone
+            ? tr('ui.challengeTabDone', { num })
+            : tr('ui.challengeTab', { num });
+        }
+
         if (currentMode === num) btn.classList.add('is-active');
         if (isDone) btn.classList.add('is-completed');
         btn.addEventListener('click', () => selectMode(num));
-        tabsRow.appendChild(btn);
+        challengeGrid.appendChild(btn);
       });
     }
 
+    function startRandomChallenge() {
+      if (typeof onGenerateRandom !== 'function') return;
+      activeRandomChallenge = onGenerateRandom(activeRandomChallenge) || null;
+      currentMode = 'random';
+      completedInSession = false;
+      lastFeedbackState = null;
+      setFeedback(feedbackEl, null);
+      renderPromptAndBadge();
+      renderTabs();
+
+      if (typeof onModeChange === 'function') {
+        onModeChange('random', activeRandomChallenge);
+      }
+    }
+
     function selectMode(mode) {
+      if (mode === 'random') {
+        startRandomChallenge();
+        return;
+      }
       currentMode = mode;
       completedInSession = false;
       lastFeedbackState = null;
       setFeedback(feedbackEl, null);
-      renderInstruction();
+      renderPromptAndBadge();
       renderTabs();
 
       if (typeof onModeChange === 'function') {
@@ -468,6 +625,26 @@
 
     function markCurrentCompleted(successMessage) {
       if (currentMode === 'free') return;
+
+      if (currentMode === 'random') {
+        completedInSession = true;
+        const msg = typeof successMessage === 'function'
+          ? successMessage()
+          : (successMessage || tr('ui.randomSuccess'));
+        lastFeedbackState = {
+          type: 'success',
+          mode: 'random',
+          customMsgFn: typeof successMessage === 'function' ? successMessage : null
+        };
+        setFeedback(feedbackEl, {
+          type: 'success',
+          message: msg,
+          actionLabel: tr('ui.nextRandom'),
+          onAction: () => startRandomChallenge()
+        });
+        return;
+      }
+
       const num = currentMode;
       completedInSession = true;
 
@@ -481,12 +658,15 @@
       }
 
       const nextNum = num < challenges.length ? num + 1 : null;
-      const msg = successMessage || tr('ui.defaultSuccess', { num });
+      const msg = typeof successMessage === 'function'
+        ? successMessage()
+        : (successMessage || tr('ui.defaultSuccess', { num }));
       lastFeedbackState = {
         type: 'success',
+        mode: 'fixed',
         num,
         nextNum,
-        customMsg: successMessage || null
+        customMsgFn: typeof successMessage === 'function' ? successMessage : null
       };
 
       setFeedback(feedbackEl, {
@@ -500,25 +680,39 @@
     if (global.MatbenI18n) {
       global.MatbenI18n.onLangChange(() => {
         renderTabs();
-        renderInstruction();
+        renderPromptAndBadge();
         if (lastFeedbackState && lastFeedbackState.type === 'success') {
-          const { num, nextNum } = lastFeedbackState;
-          setFeedback(feedbackEl, {
-            type: 'success',
-            message: tr('ui.defaultSuccess', { num }),
-            actionLabel: nextNum ? tr('ui.nextChallenge', { num: nextNum }) : tr('ui.backToFree'),
-            onAction: () => selectMode(nextNum || 'free')
-          });
+          if (lastFeedbackState.mode === 'random') {
+            const msg = lastFeedbackState.customMsgFn
+              ? lastFeedbackState.customMsgFn()
+              : tr('ui.randomSuccess');
+            setFeedback(feedbackEl, {
+              type: 'success',
+              message: msg,
+              actionLabel: tr('ui.nextRandom'),
+              onAction: () => startRandomChallenge()
+            });
+          } else {
+            const { num, nextNum, customMsgFn } = lastFeedbackState;
+            setFeedback(feedbackEl, {
+              type: 'success',
+              message: customMsgFn ? customMsgFn() : tr('ui.defaultSuccess', { num }),
+              actionLabel: nextNum ? tr('ui.nextChallenge', { num: nextNum }) : tr('ui.backToFree'),
+              onAction: () => selectMode(nextNum || 'free')
+            });
+          }
         }
       });
     }
 
-    renderInstruction();
+    renderPromptAndBadge();
     renderTabs();
 
     return {
       getMode: () => currentMode,
+      getActiveChallenge: getActiveChallengeObject,
       selectMode,
+      startRandomChallenge,
       showHint,
       showInfo,
       clearFeedback,
